@@ -609,7 +609,7 @@ button.pbar__proj.is-current { cursor: pointer; }
 }
 /* description and facts sit side by side, the pair centred on the page */
 .cg-page .project-info--stack {
-  grid-template-columns: minmax(0, 440px) auto; /* a comfortable line length for the description */
+  grid-template-columns: minmax(0, 720px) auto; /* wide enough for the subtitle-size description */
   justify-content: center;
   align-items: center;
   column-gap: 64px;
@@ -619,11 +619,9 @@ button.pbar__proj.is-current { cursor: pointer; }
 .cg-page .project-info--stack .project-info__main {
   text-align: left;
 }
-/* the description: the same size as the Category / Date text beside it, a step heavier */
 .cg-page.type-3 .project-info--stack .project-info__main p {
-  font-size: var(--synopsis-text-size);
-  font-weight: 500;
-  line-height: 1.5;
+  font-size: var(--subtitle-size);
+  line-height: 1.3;
 }
 .project-info__facts > div + div {
   margin-top: 1.1em;

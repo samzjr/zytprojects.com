@@ -40,11 +40,12 @@
   .cg-page .screen > br,
   .cg-page .cg-unit > br { display: none; }
   .cg-page .image-column { gap: 20px; }
-  /* breathing room between a heading / its text and the picture under it */
+  /* breathing room above a picture: under its text, or under a heading that has none.
+     A heading stays close to its own text (like Somna's Focused Concepts). */
   .cg-page .feature-caption,
   .cg-page .fc-d__head,
   .cg-page span.desc { margin-bottom: 28px; }
-  .cg-page .cg-unit > h2:not(.question) { margin-bottom: 28px; }
+  .cg-page .cg-unit > h2:not(.question):not(:has(+ .desc)) { margin-bottom: 28px; }
   /* the looping renders are tall with white above and below the product: trim it */
   .cg-page .cg-slideshow { width: min(100%, 420px); height: auto; aspect-ratio: 4 / 5; margin-inline: auto; }
   .cg-page .cg-slideshow > img { object-fit: cover; }
@@ -96,6 +97,12 @@
   .cg-page .cg-grid { gap: var(--media-gap); }
 
   .cg-page .project-info--stack { column-gap: 16px; padding-inline: 8px; }
+  /* phones only: the description is the size of the Category / Date text beside it, a step heavier */
+  .cg-page.type-3 .project-info--stack .project-info__main p {
+    font-size: var(--synopsis-text-size);
+    font-weight: 500;
+    line-height: 1.5;
+  }
   .cg-page .feature-caption { padding-inline: 8px; }
   .cg-page .problem-cards .cg-media > .caption,
   .cg-page .cg-media > .caption { margin-top: 12px; }

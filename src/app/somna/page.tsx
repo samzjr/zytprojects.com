@@ -141,7 +141,7 @@ export default function SomnaPage() {
                 "overview",
                 <>
               <ProjectHero title="Somna" overlay>
-                <Media src={`${IMG}Somna_hero_thumbnail_withshadow_edited.jpg`} w={3840} h={2160} widthPercent={100} alt="Somna" />
+                <Media src={`${IMG}Somna_hero_hd.jpg`} w={3840} h={2160} widthPercent={100} alt="Somna" />
               </ProjectHero>
 
               <Screen>
@@ -190,7 +190,7 @@ export default function SomnaPage() {
               <Lines n={2} />
               <Row>
                 <Col span={12}>
-                  <div className="inset-media"><Media src={`${IMG}Somna_cpap_hd.webp`} w={2000} h={732} widthPercent={100} /></div>
+                  <div className="inset-media"><Media src={`${IMG}Somna_cpap_hd.jpg`} w={3843} h={1407} widthPercent={100} /></div>
                 </Col>
               </Row>
               </Screen>

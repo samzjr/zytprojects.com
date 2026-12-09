@@ -190,7 +190,7 @@ export default function SomnaPage() {
               <Lines n={2} />
               <Row>
                 <Col span={12}>
-                  <div className="inset-media"><Media src={`${IMG}AdobeStock_296669683-min-1.png`} w={2707} h={991} widthPercent={100} /></div>
+                  <div className="inset-media"><Media src={`${IMG}Somna_cpap_hd.webp`} w={2000} h={732} widthPercent={100} /></div>
                 </Col>
               </Row>
               </Screen>

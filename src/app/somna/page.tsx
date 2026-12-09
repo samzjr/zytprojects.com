@@ -452,7 +452,7 @@ export default function SomnaPage() {
               {/* ---- final design ---- */}
               <Screen>
               <div className="scene-bleed">
-                <Media src={`${IMG}Somna_left_in_scene_edited.jpg`} w={3618} h={2055} widthPercent={100} alt="Somna in scene" />
+                <Media src={`${IMG}Somna_scene_hd.jpg`} w={3618} h={2055} widthPercent={100} alt="Somna in scene" />
               </div>
               </Screen>
               {/* Renders: one per screen; click a part name to mark it on the device (AnnotatedRender) */}

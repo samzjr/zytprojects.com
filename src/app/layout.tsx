@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DevSourceBanner from "@/components/DevSourceBanner";
+import AboutHost from "@/components/AboutHost";
 import IntroOverlay, { IntroScript } from "@/components/IntroOverlay";
 import "./globals.css";
 import {
@@ -48,6 +49,7 @@ export default function RootLayout({
       <body className="font-sans min-h-full flex flex-col bg-white text-[#111111] antialiased selection:bg-neutral-200 selection:text-black">
         <IntroOverlay />
         {children}
+        <AboutHost />
         <DevSourceBanner />
       </body>
     </html>

@@ -10,9 +10,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # zytprojects.com: rules for every AI tool (Cursor, Claude Code, others)
 
-This site is a rebuild of the Cargo site at https://zytprojects.com. Until DNS is
-switched to Vercel, that live Cargo site is the **source of truth** for how
-every page should look.
+The site started as a pixel-exact rebuild of the Cargo site (https://zytprojects.com,
+still live until DNS moves to Vercel). **That phase is over: the owner is now
+redesigning.** Don't "fix" things back to Cargo. Cargo only matters for copy.
 
 ## The one project folder
 
@@ -22,37 +22,45 @@ every page should look.
   bottom-right corner shows `~/Projects/zytprojects`. If it's missing, you're
   looking at the wrong server.
 
-## Matching Cargo: measure, don't guess
+## Working with the owner (keep it cheap)
 
-- Before changing a page's layout, open the same page on https://zytprojects.com
-  and read its real positions, sizes and fonts (the page DOM / computed styles,
-  including Cargo's shadow DOM). Never rebuild from a screenshot or a description.
-- **Never rewrite, paraphrase or reorder the copy.** Use the exact text from Cargo,
-  including the owner's spelling (e.g. "curiousity").
-- Don't add things Cargo doesn't have: no rounded corners, gray image boxes,
-  divider lines, "Back to Projects" links, prev/next arrows, captions or hover
-  zoom unless the owner asks for them.
+- Make the requested change, run `npm run build`, and stop. Only do browser
+  measuring/screenshots when the owner asks or when a bug can't be found from code.
+- Batch related edits. Don't re-read files you just wrote.
+- The owner also edits in Cursor: read a file before editing it and keep their changes.
+- **Never rewrite, paraphrase or reorder the project copy** (keep the owner's spelling,
+  e.g. "curiousity", "enviornment", "Humidifer").
 - Desktop first. Phone layout is out of scope unless the owner asks for it.
 
-## Cargo's sizing system
+## Current design (what exists)
 
-- Cargo sizes everything from one base unit: `--b: 1.44vh` (1.44% of the window
-  *height*). Write every font size, margin and padding as `calc(var(--b) * n)`,
-  not fixed px or Tailwind spacing.
-- Page padding: `5b` top, `6b` left/right. Layout is a 12-column grid with no gutter.
-- One empty line of body text = `1.8b` (Cargo builds spacing from `<br>` lines).
-- Fonts: `HelveticaNeue-Light, "Helvetica Neue Light", "Helvetica Neue", Helvetica, sans-serif`,
-  weight 400, bold = 700.
-  Body `1.5b` / line-height 1.2. Nav links `1.65b` / 1.5, color `rgba(0,0,0,0.85)`.
-- Working example: `src/app/page.tsx` + `src/styles/cargo-home.css` (the homepage,
-  verified within 1px of Cargo at 1440×900 and 1024×768). Copy its approach.
-- Put page-specific CSS in `src/styles/cargo-<page>.css` and import it from
-  `src/app/globals.css`.
+- Homepage `src/app/(work)/page.tsx` + `src/styles/home.css`: logo top-left,
+  resume/about top-right (`src/components/WorkHeader.tsx`), two-column project cards,
+  frosted floating bar Selected / Archive (`FloatingBar.tsx`, shared via
+  `src/app/(work)/layout.tsx` so its indicator slides between tabs).
+- Intro animation on first open / homepage reload: `IntroOverlay.tsx` + `src/styles/intro.css`
+  (timings documented at the top of the CSS).
+- Project pages `src/app/{somna,shift,pocketto,cnc-wallet}/page.tsx`:
+  - Homepage header + floating bar **Overview / Behind the scenes**
+    (`ProjectViews.tsx`, `#process` in the URL opens the process view).
+  - Title above the hero (`ProjectHero.tsx`), synopsis/credits below (`.project-info`).
+  - Type and edges match the homepage via `src/styles/project.css` (Helvetica Neue,
+    15px body, 24px headings, 8px page margin, square-cornered media).
+  - Content is built from Cargo-style blocks in `src/components/cargo/`
+    (Row/Col 12-col grid, Media, Gallery, Justify, Grid, Slideshow, Lines). Spacing between
+    sections is `<Lines n>` (empty lines).
+  - **Somna is the reference page** for the redesign: content runs to the 8px border
+    (no empty spacer columns), and the renders use `MediaStack.tsx` (pinned, centered,
+    switches image with a short crossfade at scroll thresholds; knobs at the top of
+    the file). Shift, Pocketto and CNC Wallet haven't had these Somna tweaks yet.
+- Videos: `cargo/AutoplayVideo.tsx` plays muted when in view, pauses when out, restarts
+  play-once videos. Use H.264 MP4 (iPhone HEVC .mov won't play in Firefox/Windows):
+  `ffmpeg -i in.mov -an -c:v libx264 -crf 23 -pix_fmt yuv420p -movflags +faststart out.mp4`.
+- `scripts/cargo-to-page.mjs` regenerates a page from Cargo. **Don't run it on the
+  four project pages** - it would wipe the redesign.
 
 ## Checking your work
 
-- A page is done when every element sits within ~2px of Cargo at 1440×900 and
-  1024×768. Compare measured positions, not just how it looks.
 - Run `npm run build` before committing. Vercel runs the same build.
 
 ## Git and deploys

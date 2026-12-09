@@ -9,8 +9,7 @@
   --cargo-swatch-2: rgba(0, 0, 0, 0.75);
   --cargo-swatch-3: rgba(0, 0, 0, 0.6);
   --font-helvetica-regular: "Helvetica Neue", Helvetica, sans-serif, "Helvetica Neue Regular";
-  --font-helvetica-light: HelveticaNeue-Light, "Helvetica Neue Light", "Helvetica Neue", Helvetica,
-    sans-serif;
+  --font-helvetica-light: "Helvetica Neue", Helvetica, Arial, sans-serif; /* Helvetica Neue everywhere (kept under this old name so nothing else breaks) */
 }
 
 .zyt-cargo-type {

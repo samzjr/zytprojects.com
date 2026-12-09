@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <!-- a glossy red push pin pressed into the wall, lit from the top left -->
+  <defs>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <filter id="tight" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="0.9"/></filter>
+    <radialGradient id="base" cx="0.34" cy="0.28" r="0.82">
+      <stop offset="0" stop-color="#e0443b"/><stop offset="0.55" stop-color="#a9140f"/><stop offset="1" stop-color="#5c0503"/>
+    </radialGradient>
+    <linearGradient id="neck" gradientUnits="userSpaceOnUse" x1="19" y1="33" x2="35" y2="21">
+      <stop offset="0" stop-color="#6e0704"/><stop offset="0.38" stop-color="#c52019"/><stop offset="0.56" stop-color="#e8584f"/><stop offset="1" stop-color="#5a0402"/>
+    </linearGradient>
+    <radialGradient id="cap" cx="0.36" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="#ff7d72"/><stop offset="0.3" stop-color="#e5342a"/><stop offset="0.74" stop-color="#b8130e"/><stop offset="0.93" stop-color="#860906"/><stop offset="1" stop-color="#a81a14"/>
+    </radialGradient>
+  </defs>
+  <!-- shadows on the wall: a soft long one and a dark one where it touches -->
+  <path d="M28 40 Q40 56 50 52 Q61 47 53 36 L40 26 Z" fill="#1a0f08" opacity="0.26" filter="url(#soft)"/>
+  <ellipse cx="33" cy="37" rx="14" ry="12.5" fill="#1a0f08" opacity="0.34" filter="url(#tight)"/>
+  <!-- flange against the wall -->
+  <circle cx="30" cy="33" r="15" fill="url(#base)"/>
+  <path d="M43.2 37.5 A14 14 0 0 1 24 45.8" fill="none" stroke="#f0867d" stroke-width="1" stroke-linecap="round" opacity="0.55"/>
+  <!-- waist -->
+  <ellipse cx="28.5" cy="31" rx="10" ry="9.5" fill="#4d0302" opacity="0.55" filter="url(#tight)"/>
+  <path d="M29.5 31.5 L24.5 24.5" stroke="url(#neck)" stroke-width="15" stroke-linecap="round"/>
+  <!-- cap, nearest the viewer -->
+  <ellipse cx="25.5" cy="25" rx="12.6" ry="12.2" fill="#3f0201" opacity="0.45" filter="url(#tight)"/>
+  <circle cx="23.5" cy="22.5" r="12.5" fill="url(#cap)"/>
+  <circle cx="23.5" cy="22.5" r="8.6" fill="none" stroke="#7c0805" stroke-width="0.7" opacity="0.35"/>
+  <path d="M33.8 24 A10.8 10.8 0 0 1 25 33.2" fill="none" stroke="#ff9d94" stroke-width="1.1" stroke-linecap="round" opacity="0.65"/>
+  <!-- reflections -->
+  <ellipse cx="18.6" cy="17" rx="4.6" ry="2.9" transform="rotate(-38 18.6 17)" fill="#fff" opacity="0.6" filter="url(#tight)"/>
+  <ellipse cx="18" cy="16.4" rx="1.7" ry="1" transform="rotate(-38 18 16.4)" fill="#fff" opacity="0.95"/>
+</svg>

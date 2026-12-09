@@ -1,0 +1,63 @@
+/* Page transitions. Direction comes from <html data-nav> (set by components/NavDirection.tsx); anything else gets a plain fade. */
+:root {
+  --pt-ease: cubic-bezier(0.32, 0.72, 0, 1); /* Apple-style ease-out */
+  --pt-out: 220ms;
+  --pt-in: 620ms;
+  --pt-pause: 260ms; /* blank page between the old page leaving and the new one fading in (projects, archive) */
+}
+
+.page-vt {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+/* old page leaves, new page arrives (default: fade) */
+::view-transition-old(.page) {
+  animation: pt-out var(--pt-out) ease both;
+}
+::view-transition-new(.page) {
+  animation: pt-fade-in var(--pt-in) var(--pt-ease) var(--pt-pause) both;
+}
+@keyframes pt-out { to { opacity: 0; } }
+@keyframes pt-fade-in { from { opacity: 0; } }
+
+/* going into a project: old page fades out, a blank pause, then the new page slowly fades in while rising a little */
+html[data-nav="project"]::view-transition-old(.page) { animation-name: pt-out; }
+html[data-nav="project"]::view-transition-new(.page) {
+  animation-name: pt-rise-in;
+  animation-duration: 1000ms;
+  animation-delay: 320ms;
+}
+@keyframes pt-rise-in { from { opacity: 0; transform: translateY(28px); } }
+
+/* back home: the opposite of going into a project. The project page zooms out and fades away, a short pause,
+   then the homepage settles in from slightly zoomed-in (rise-in reversed: scale down instead of up) */
+html[data-nav="home"]::view-transition-old(.page) {
+  animation-name: pt-zoom-out;
+  animation-duration: 420ms;
+  animation-timing-function: var(--pt-ease);
+}
+html[data-nav="home"]::view-transition-new(.page) {
+  animation-name: pt-zoom-settle;
+  animation-duration: 1000ms;
+  animation-delay: 320ms;
+}
+@keyframes pt-zoom-out { to { opacity: 0; transform: scale(0.92); } }
+@keyframes pt-zoom-settle { from { opacity: 0; transform: scale(1.06); } }
+
+/* into the archive: a plain crossfade. The archive opens at the top, so by default the browser would slide the
+   old page up from where you'd scrolled to; instead hold it still (offset by that scroll) and fade. */
+html[data-nav="archive"]::view-transition-group(.page) { animation: none; }
+html[data-nav="archive"]::view-transition-old(.page) {
+  translate: 0 calc(-1 * var(--old-scroll, 0px));
+  animation: pt-out 360ms ease both;
+}
+html[data-nav="archive"]::view-transition-new(.page) { animation: pt-fade-in 700ms ease 220ms both; }
+
+/* about: no page transition at all. It is a window over the page behind, which must stay still;
+   the window animates itself (.about-overlay in home.css). */
+html[data-nav="about"]::view-transition-group(*),
+html[data-nav="about"]::view-transition-old(*),
+html[data-nav="about"]::view-transition-new(*) { animation: none !important; }
+
+/* The nav bars take no part in the page transition (no view-transition-name): morphing them showed a flat grey box where the glass bar goes. */

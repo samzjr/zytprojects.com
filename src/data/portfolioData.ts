@@ -38,7 +38,7 @@ export const FEATURED_PROJECTS = [
     cardTitle: "Shift",
     category: "Stress Signaler",
     subtitle: "Ambient stress awareness device responding with gentle physical movement.",
-    image: "/media/images/cards/Yellow_onehand.jpg",
+    image: "/media/images/cards/Yellow_onehand_wide.jpg",
     route: "/shift",
   },
   {
@@ -71,12 +71,12 @@ export const ARCHIVE_ITEMS = [
   {
     id: 2,
     title: "Monitor Riser",
-    description: "Minimalist aluminum desk monitor riser with laptop & phone slot",
+    description: "Minimalist and modular sheet metal desk monitor riser",
     image: "/media/images/Monitor-Riser-v2.36.png",
   },
   {
     id: 3,
-    title: "Tabletop Game Playtesting",
+    title: "Chunqiu boardgame design",
     description: "Custom board game physical playtesting and rules design",
     image: "/media/images/1O9A2774.jpg",
   },
@@ -94,8 +94,8 @@ export const ARCHIVE_ITEMS = [
   },
   {
     id: 6,
-    title: "Bent Woodworking",
-    description: "Steam bending and lamination wood jig",
+    title: "Beolight",
+    description: "Manually machined 6061 Aluminum torch",
     image: "/media/images/IMG_4056.jpg",
   },
   {
@@ -149,6 +149,7 @@ export const INFO_DATA = {
   email: "samzhan1209@gmail.com",
   instagram: "https://www.instagram.com/zytprojects?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==",
   podcast: "https://creators.spotify.com/pod/show/thesemitalkpodcast",
+  linkedin: "https://www.linkedin.com/in/sam-zhan-jr-390049251/", 
   experience: [
     {
       company: "Newcloth",
@@ -168,7 +169,7 @@ export const INFO_DATA = {
   ],
   education: [
     {
-      institution: "Rhode Island School of Design (RISD)",
+      institution: "Rhode Island School of Design",
       degree: "Industrial Design, BFA",
       year: "Class of 2026",
     },

@@ -3,47 +3,246 @@
  * (Replaces the Cargo-matched homepage; project pages still use cargo-page.css.)
  */
 
+/* Text sizes, weights and line heights: src/styles/typography.css */
+
+
 .home {
   --home-gap: 8px;
+  /* Space below header / floating bar before project cards */
+  --home-grid-top: 8px;
   --home-text: rgba(0, 0, 0, 0.85);
   min-height: 100vh;
+  overflow-x: clip; /* no sideways scrollbar while the archive tab pulls the page */
   padding: 0 var(--home-gap) var(--home-gap);
   background: #fff;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font-main);
   color: var(--home-text);
 }
 
-/* ---------- Top row: logo left, Information right ---------- */
+/* ---------- Top nav: row of pills (components/SiteNav.tsx) ---------- */
 
-.home__top {
+:root {
+  /* liquid glass (shared by every nav bar): clear body, strong blur, bright rim light, soft depth */
+  --glass-bg:
+    radial-gradient(140% 160% at 25% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.2) 100%),
+    rgba(226, 226, 226, 0.55);
+  --glass-filter: blur(14px) saturate(1.9) brightness(1.06);
+  --glass-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4),
+    0 0 0 0.5px rgba(0, 0, 0, 0.07); /* hairline edge only: no drop shadow */
+  --glass-pill: rgba(255, 255, 255, 0.82); /* the bright pill inside a glass bar */
+  --glass-pill-shadow:
+    inset 0 1px 1px #fff,
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --pill-radius: 999px; /* roundness of every bar / tab (999px = full pill, 12px = soft square) */
+  --nav-full-h: 54px; /* space the nav takes at the top (keep equal to FULL_HEIGHT_PX in SiteNav.tsx) */
+  --nav-h: 54px; /* how much of it is showing right now (0px while hidden on scroll) */
+}
+
+
+.site-nav {
+  --nav-tab-w: 110px;
+  --nav-tab-h: 46px;
+  --nav-gap: 4px;
+  --nav-logo-w: 140px;
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  gap: var(--nav-gap);
+  padding: 4px;
+  border-radius: 27px; /* = half the resting height, so it animates to 22px on hover */
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  font-family: var(--font-main);
+  isolation: isolate;
+  transform-origin: 50% 50%;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.site-nav:not(.is-hidden):hover {
+  /* width stays 396px, height 46 -> 53: the pill turns into a rounded rectangle */
+  --nav-tab-h: 53px;
+  border-radius: 22px;
+}
+.site-nav.is-hidden {
+  transform: translate(-50%, calc(100% + 32px)); /* slides down out of sight */
+}
+
+/* Round back button shown instead of the bar on project pages */
+.site-nav-back {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: 56px;
-  padding: 0 6px;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: #111;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  transition:
+    transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 0.3s ease;
+}
+.site-nav-back svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.6));
+}
+.site-nav-back:hover {
+  transform: translateX(-50%) scale(1.08);
+}
+.site-nav-back:active {
+  transform: translateX(-50%) scale(0.94);
+}
+.site-nav-back.is-hidden {
+  transform: translate(-50%, calc(100% + 40px));
 }
 
-.home__logo img {
-  display: block;
-  height: 30px;
-  width: auto;
-}
-
-.home__nav {
+/* Folder button that pops up beside the bar at the bottom of the homepage (links to /archive) */
+.site-nav-folder {
+  position: fixed;
+  bottom: 16px;
+  left: calc(50% + 188px + 12px); /* just right of the bar (376px wide, centred) + 12px gap */
+  z-index: 60;
   display: flex;
   align-items: center;
-  gap: 20px;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  color: #111;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  opacity: 0;
+  transform: translateX(-24px) scale(0.3);
+  pointer-events: none;
+  transition:
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), /* springy pop */
+    opacity 0.25s ease;
+}
+.site-nav-folder.is-shown {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.site-nav-folder.is-shown:hover {
+  transform: scale(1.08);
+}
+/* so it gets noticed: once it has arrived it bounces bigger, and a ring ripples out twice */
+.site-nav-folder.is-shown {
+  animation: folder-pop 0.7s ease 0.35s;
+}
+.site-nav-folder::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+.site-nav-folder.is-shown::after {
+  animation: folder-ring 1s ease-out 0.45s 2;
+}
+@keyframes folder-pop {
+  35% { scale: 1.28; rotate: -8deg; }
+  60% { scale: 0.94; rotate: 5deg; }
+  80% { scale: 1.08; rotate: -2deg; }
+}
+@keyframes folder-ring {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-folder.is-shown,
+  .site-nav-folder.is-shown::after { animation: none; }
 }
 
-.home__link {
-  font-size: 15px;
-  color: var(--home-text);
+/* White highlight that slides to the page you're on (hidden on pages that aren't a tab) */
+.site-nav__indicator {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 0;
+  width: var(--nav-tab-w);
+  height: var(--nav-tab-h);
+  border-radius: var(--pill-radius);
+  background: var(--glass-pill);
+  box-shadow: var(--glass-pill-shadow);
+  transform: translateX(calc(var(--nav-i, 0) * (var(--nav-tab-w) + var(--nav-logo-w) + var(--nav-gap) * 2)));
+  opacity: 1;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.site-nav[data-active="none"] .site-nav__indicator {
+  opacity: 0;
+}
+
+.site-nav__pill {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nav-tab-w);
+  height: var(--nav-tab-h);
+  border-radius: var(--pill-radius);
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 19px; /* bigger than body text */
+  font-weight: var(--nav-weight);
+  line-height: var(--nav-line);
+  letter-spacing: var(--nav-spacing);
   text-decoration: none;
-  transition: opacity 0.2s;
+  transition: color 0.25s ease, width 0.38s cubic-bezier(0.22, 1, 0.36, 1), height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.home__link:hover {
-  opacity: 0.6;
+.site-nav__pill:hover {
+  color: rgba(0, 0, 0, 0.85);
+}
+
+/* logo between the tabs: plain text in Avenir, no image */
+.site-nav__logo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nav-logo-w);
+  height: var(--nav-tab-h);
+  color: #111;
+  font-family: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-nav__pill.is-active {
+  color: #111;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav__indicator {
+    transition-duration: 0.01ms;
+  }
 }
 
 /* ---------- Floating bar ---------- */
@@ -55,17 +254,19 @@
   --floating-tab-step: calc(var(--floating-tab-w) + var(--floating-tab-gap));
   position: fixed;
   top: 10px;
+  transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   left: 50%;
   transform: translateX(-50%);
   z-index: 50;
   display: flex;
   gap: var(--floating-tab-gap);
   padding: 3px;
-  border-radius: 10px;
-  background: rgba(228, 228, 228, 0.72);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  border-radius: var(--pill-radius);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  font-family: var(--font-main);
   isolation: isolate;
 }
 
@@ -76,11 +277,9 @@
   z-index: 0;
   width: var(--floating-tab-w);
   height: var(--floating-tab-h);
-  border-radius: 7px;
-  background: #ffffff;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    0 0 0 1px rgba(0, 0, 0, 0.04);
+  border-radius: var(--pill-radius);
+  background: var(--glass-pill);
+  box-shadow: var(--glass-pill-shadow);
   transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
   pointer-events: none;
@@ -101,8 +300,11 @@
   width: var(--floating-tab-w);
   height: var(--floating-tab-h);
   padding: 0 10px;
-  border-radius: 7px;
-  font-size: 14px;
+  border-radius: var(--pill-radius);
+  font-size: var(--tab-size);
+  font-weight: var(--tab-weight);
+  line-height: var(--tab-line);
+  letter-spacing: var(--tab-spacing);
   color: rgba(0, 0, 0, 0.55);
   text-decoration: none;
   background: transparent;
@@ -118,9 +320,53 @@
 }
 
 .floating-bar__count {
-  font-size: 13px;
+  font-size: var(--count-size);
+  font-weight: var(--count-weight);
+  line-height: var(--count-line);
+  letter-spacing: var(--count-spacing);
   color: rgba(0, 0, 0, 0.4);
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Intro line: "Sam Zhan is a ..." (components/TypingIntro.tsx) ---------- */
+
+.home-intro {
+  --intro-gap: 72px; /* the VISIBLE gap above the words (from the nav pills) and below them (to the cards) */
+  /* Biggest size that still keeps the longest phrase on one line (15.6em wide) on narrow windows */
+  --intro-fit: calc((100vw - 28px) / 15.6);
+  /* Margins are the gap minus the empty space the font leaves above the capitals (0.206em)
+     and below the baseline (0.16em), and minus the 8px under the nav / above the card grid. */
+  margin: calc(var(--intro-gap) - 0.206em - 8px) 0 calc(var(--intro-gap) - 0.16em - var(--home-grid-top));
+  padding: 0 6px;
+  white-space: nowrap; /* always one line */
+  font-family: var(--font-main);
+  font-size: min(var(--intro-size), var(--intro-fit));
+  font-weight: var(--intro-weight);
+  line-height: var(--intro-line);
+  letter-spacing: var(--intro-spacing);
+  color: #111;
+}
+
+.home-intro__cursor {
+  display: inline-block;
+  width: 0.06em;
+  height: 0.85em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  animation: home-intro-blink 1s steps(1) infinite;
+}
+
+@keyframes home-intro-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-intro__cursor {
+    animation: none;
+  }
 }
 
 /* ---------- Project cards ---------- */
@@ -129,6 +375,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--home-gap);
+  padding-top: var(--home-grid-top);
 }
 
 .home-card {
@@ -148,10 +395,6 @@
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.home-card:hover img {
-  transform: scale(1.04);
-}
-
 .home-card__label {
   position: absolute;
   top: 14px;
@@ -162,8 +405,10 @@
   padding: 6px 10px 6px 11px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
-  line-height: 1.2;
+  font-size: var(--card-size);
+  font-weight: var(--card-weight);
+  line-height: var(--card-line);
+  letter-spacing: var(--card-spacing);
   color: #111;
   transition:
     background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
@@ -203,9 +448,402 @@
 /* Same top row on pages outside .home (e.g. Archive) */
 .home-header-wrap {
   padding: 0 8px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font-main);
 }
 
-.home-header-wrap .home__link {
-  color: rgba(0, 0, 0, 0.85);
+/* ---------- Featured layout: almost full-bleed images, a small tag top-left with the project name ---------- */
+
+.home {
+  padding-bottom: 76px; /* room for the bottom nav */
+}
+
+.home__top {
+  height: 0;
+}
+
+.home__grid {
+  grid-template-columns: 1fr;
+  gap: var(--home-gap); /* thin gap between images: same as the page margin */
+}
+
+.home__grid .home-card {
+  --card-ratio: 16 / 10; /* image height: 16 / 9 = shorter, 4 / 3 = taller */
+  aspect-ratio: var(--card-ratio);
+  border-radius: 6px;
+  background: #f8f8f8; /* same grey as the product photos' backdrop, so the sides blend in */
+}
+
+/* the product photos are portrait: show the whole product instead of cropping it */
+.home__grid .home-card img {
+  object-fit: contain;
+}
+
+/* tag text: NAME · category  → */
+.home-card__name {
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.home-card__cat {
+  font-weight: 500;
+}
+.home-card__label {
+  gap: 10px;
+  padding: 8px 15px;
+  border-radius: 999px; /* fully round */
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+/* the arrow only shows on hover: the tag grows to make room for it */
+.home-card__label .home-card__arrow {
+  max-width: 0;
+  margin-left: -10px; /* cancels the flex gap while it is hidden */
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease,
+    transform 0.2s,
+    color 0.35s ease;
+}
+.home-card:hover .home-card__label .home-card__arrow {
+  max-width: 1.4em;
+  margin-left: 8px;
+  opacity: 1;
+}
+
+/* ---------- About: keychain on a wall hook (components/Desk.tsx) ---------- */
+
+.keychain {
+  position: relative;
+  height: min(78vh, 640px);
+  min-height: 480px;
+  overflow: hidden;
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.8), transparent 65%),
+    #eceae5; /* the wall */
+  user-select: none;
+}
+
+.keychain__hook {
+  position: absolute;
+  top: 0;
+  filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.2));
+  pointer-events: none;
+}
+
+.keychain__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.keychain__ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  border: 4px solid #a3a39f;
+  border-radius: 50%;
+  filter: drop-shadow(2px 5px 4px rgba(0, 0, 0, 0.2));
+  pointer-events: none;
+  will-change: transform;
+}
+
+.keychain__charm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  cursor: grab;
+  touch-action: none;
+}
+.keychain__charm:active {
+  cursor: grabbing;
+}
+.keychain__art {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(3px 8px 7px rgba(0, 0, 0, 0.22));
+}
+.keychain__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.keychain__label {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  font-size: var(--body-size);
+  color: rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.keychain__hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  margin: 0;
+  font-size: var(--body-size);
+  color: rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- About: intro (typed heading, fading bio) ---------- */
+
+/* Heading and bio sit together at the top; the prints follow close below the resume line. */
+.about-top {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3.5vh, 40px);
+  padding-top: clamp(60px, 14vh, 160px);
+}
+.about-hero {
+  padding: 0 6px;
+}
+.about-hero__title {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: min(var(--intro-size), 9vw);
+  font-weight: var(--intro-weight);
+  line-height: var(--intro-line);
+  letter-spacing: var(--intro-spacing);
+  color: #111;
+}
+.about-cursor {
+  display: inline-block;
+  width: 0.06em;
+  height: 0.85em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  animation: home-intro-blink 1s steps(1) infinite;
+}
+.about-untyped {
+  visibility: hidden; /* reserves the space of the letters still to come */
+}
+
+/* bio: no bold, lines fade up as they scroll into view (components/Reveal.tsx) */
+.about-bio {
+  padding: 0 6px;
+}
+.about-bio strong,
+.about-bio a {
+  font-weight: inherit;
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- About: instant photos pinned up (components/Polaroids.tsx) ---------- */
+/* No wall behind them: the prints sit straight on the page. */
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* one row */
+  gap: clamp(12px, 2vw, 32px);
+  padding: 8px 6px clamp(60px, 9vw, 120px);
+}
+
+.print {
+  position: relative;
+  margin: 0;
+  padding: 7% 7% 22%;
+  background: #f6f5f1;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.05),
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    0 12px 22px rgba(0, 0, 0, 0.1);
+  transform-origin: 50% 0; /* hangs from the pin */
+  opacity: 0; /* until it scrolls into view */
+  transition: transform 0.5s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.print.is-in {
+  opacity: 1;
+  transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg));
+  animation-delay: calc(var(--i, 0) * 0.14s);
+  animation-fill-mode: backwards; /* hold the start pose during the delay */
+}
+.print.is-in:hover {
+  transform: translateY(var(--dy, 0px)) rotate(calc(var(--rot, 0deg) * -2.5 + 1.5deg));
+}
+
+/* entrance: the print slides up and its photo develops from a pale, blurry blank, like instant film */
+.print.is-in {
+  animation-name: print-rise;
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.print.is-in img {
+  animation: photo-develop 2.6s ease-out calc(var(--i, 0) * 0.14s + 0.3s) backwards;
+}
+@keyframes print-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--dy, 0px) + 36px)) rotate(var(--rot, 0deg));
+  }
+}
+@keyframes photo-develop {
+  0% { opacity: 0.15; filter: brightness(2.4) contrast(0.35) saturate(0) sepia(0.6) blur(7px); }
+  60% { opacity: 1; filter: brightness(1.3) contrast(0.7) saturate(0.5) sepia(0.25) blur(2px); }
+  100% { opacity: 1; filter: none; }
+}
+
+/* the pin always pops in with its print */
+.print.is-in .print__pin {
+  animation: pin-pop 0.5s cubic-bezier(0.34, 1.9, 0.64, 1) calc(var(--i, 0) * 0.14s + 0.1s) backwards;
+}
+@keyframes pin-pop {
+  0% { opacity: 0; transform: scale(0) translateY(-14px); }
+  100% { opacity: 1; transform: none; }
+}
+
+.print figcaption {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0;
+  height: 22%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: calc(var(--body-size) * 1.2); /* handwritten captions: Caveat reads small, so a touch larger */
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.72);
+}
+
+/* red push pin through the top edge (the drawing, with its own shadow: public/media/images/pushpin.svg) */
+.print__pin {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin-left: -17px; /* centres the pin's head, not its shadow */
+  background: url("/media/images/pushpin.svg") center / contain no-repeat;
+  z-index: 2;
+}
+/* each one pushed in at its own angle, turning about the point that's in the wall */
+.print__pin { transform-origin: 47% 52%; }
+.print:nth-child(1) .print__pin { rotate: -26deg; }
+.print:nth-child(2) .print__pin { rotate: 18deg; }
+.print:nth-child(3) .print__pin { rotate: -7deg; }
+.print:nth-child(4) .print__pin { rotate: 32deg; }
+.print:nth-child(5) .print__pin { rotate: -17deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  .print,
+  .print img,
+  .print__pin {
+    animation: none !important;
+    opacity: 1;
+  }
+}
+
+/* ---------- About as a window over the page (components/AboutOverlay.tsx) ---------- */
+.about-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50; /* under the floating nav (60) so works / about still work */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 8px 84px;
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.45s ease;
+}
+.about-overlay.is-shown {
+  background: rgba(0, 0, 0, 0.18);
+}
+.about-overlay__window {
+  position: relative;
+  width: min(1100px, 100%);
+  height: 100%;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 24px 70px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
+  transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.about-overlay.is-shown .about-overlay__window {
+  opacity: 1;
+  transform: none;
+}
+.about-overlay__scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none; /* no scrollbar track inside the window */
+  outline: none;
+}
+.about-overlay__scroll::-webkit-scrollbar {
+  display: none;
+}
+/* lock the page behind without the layout shifting when its scrollbar disappears */
+html.has-about-overlay {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+/* no orange focus ring on the nav pills after a click (keyboard focus keeps a subtle one) */
+.site-nav__pill:focus {
+  outline: none;
+}
+.site-nav__pill:focus-visible {
+  outline: 2px solid rgba(0, 0, 0, 0.35);
+  outline-offset: -2px;
+}
+.about-overlay__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+  color: #111;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.about-overlay__close:hover {
+  background: rgba(0, 0, 0, 0.14);
+}
+
+/* the floating nav (and folder button) get out of the way while the about window is open */
+html.has-about-overlay .site-nav,
+html.has-about-overlay .site-nav-folder {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
 }

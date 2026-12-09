@@ -17,22 +17,17 @@ export default function Home() {
       <main className="home__grid">
         {FEATURED_PROJECTS.map((project, i) => (
           <Link key={project.slug} href={project.route} className="home-card">
+            <span className="home-card__label">
+              <span className="home-card__name">{project.cardTitle}</span>
+              <span className="home-card__cat">{project.category}</span>
+              <span className="home-card__arrow" aria-hidden="true">→</span>
+            </span>
             <img
               src={project.image}
               alt={`${project.cardTitle}, ${project.category}`}
               loading={i < 2 ? "eager" : "lazy"}
               decoding="async"
             />
-            <span className="home-card__label">
-              <span>
-                {project.cardTitle}
-                <span className="home-card__dot"> · </span>
-                {project.category}
-              </span>
-              <span className="home-card__arrow" aria-hidden="true">
-                →
-              </span>
-            </span>
           </Link>
         ))}
       </main>

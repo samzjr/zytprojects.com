@@ -43,7 +43,7 @@ export default function CaseStudyLayout({
         <div className="py-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-black transition-colors"
+            className="inline-flex items-center gap-2 text-neutral-500 hover:text-black transition-colors"
           >
             <ArrowLeft size={16} /> Back to Projects
           </Link>
@@ -88,7 +88,7 @@ export default function CaseStudyLayout({
 
         <div className="zyt-cargo-type space-y-20 max-w-5xl mx-auto">{children}</div>
 
-        <div className="mt-24 pt-8 border-t border-neutral-200 flex justify-between items-center text-sm">
+        <div className="mt-24 pt-8 border-t border-neutral-200 flex justify-between items-center">
           {prevHref && prevLabel ? (
             <Link
               href={prevHref}

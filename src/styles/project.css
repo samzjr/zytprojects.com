@@ -4,10 +4,19 @@
  * (Bar look comes from .floating-bar in home.css.)
  */
 
+/* Text sizes, weights and line heights: src/styles/typography.css */
+
 /* ---------- Edges: same 8px margin as the homepage ---------- */
 
 .cg-page {
   --project-gap: 8px;
+  /* Space above/below the hero title (title ↔ nav and title ↔ image) */
+  --hero-title-gap: 56px;
+  /* Bottom edge of the fixed project nav (SOMNA bar): 52px top + 36px bar */
+  --floating-nav-bottom: 142px;
+  /* Height of the work header row (56px). Its 24px bottom margin collapses into the
+     title's top margin, so it does not add to this. */
+  --home-header-stack: 54px;
   padding: 0 var(--project-gap) 96px;
 }
 
@@ -16,62 +25,1164 @@
   margin: 0 calc(var(--project-gap) * -1) 24px;
 }
 
+/* Project title above hero media (not overlaid) */
+.project-hero {
+  width: 100%;
+}
+
+/* Same gap: project nav (SOMNA) → title and title → hero image */
+.cg-body h1.project-hero__title {
+  margin: calc(var(--floating-nav-bottom) - var(--home-header-stack) + var(--hero-title-gap)) 0
+    var(--hero-title-gap);
+  padding: 0;
+  text-align: center;
+  font-family: var(--font-main);
+  font-size: var(--hero-title-size);
+  font-weight: var(--hero-title-weight);
+  line-height: var(--hero-title-line);
+  letter-spacing: var(--hero-title-spacing);
+  color: #111;
+}
+
+/* Synopsis / Capabilities / Date under the hero: a bit larger than body text */
+.project-info {
+  --font-size: var(--synopsis-size);
+  font-weight: var(--synopsis-weight);
+  line-height: var(--synopsis-line);
+  letter-spacing: var(--synopsis-spacing);
+}
+
+.project-hero__media {
+  width: 100%;
+}
+
+/* Full-bleed hero (ProjectHero overlay): first screen, edge to edge, name on the image */
+.cg-page .project-hero--overlay {
+  position: relative;
+  width: auto;
+  margin: -24px -8px 0; /* cancels the header's bottom margin (top) and the page's side margin */
+}
+.cg-page .project-hero--overlay .cg-media,
+.cg-page .project-hero--overlay .cg-media__frame {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  aspect-ratio: auto;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+}
+.cg-page .project-hero--overlay img {
+  border-radius: 0;
+}
+.cg-page.type-3 .project-hero--overlay .project-hero__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 110px; /* clears the round back button */
+  margin: 0;
+  color: #fff;
+  pointer-events: none;
+  animation: hero-title-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; /* 100ms after the page opens */
+}
+@keyframes hero-title-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
 /* ---------- Type: homepage font and sizes ---------- */
 
 .cg-page .cg-body {
-  --font-size: 15px; /* body text, like the homepage */
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 400;
+  --font-size: var(--base-size);
+  font-family: var(--font-main);
+  font-weight: var(--base-weight);
+  line-height: var(--base-line);
+  letter-spacing: var(--base-spacing);
   color: rgba(0, 0, 0, 0.85);
 }
 
 .cg-page .cg-body h1 {
-  --font-size: 30px;
+  --font-size: var(--h1-size);
   font-family: inherit;
+  font-weight: var(--h1-weight);
+  line-height: var(--h1-line);
+  letter-spacing: var(--h1-spacing);
 }
 
 .cg-page .cg-body h2,
 .cg-page .cg-body .quote {
-  --font-size: 24px; /* section headings */
+  --font-size: var(--heading-size);
   font-family: inherit;
-  font-weight: 400;
-  line-height: 1.25;
+  font-weight: var(--heading-weight);
+  line-height: var(--heading-line);
+  letter-spacing: var(--heading-spacing);
 }
 
 .cg-page .cg-body .bodytext,
 .cg-page .cg-body .caption {
-  --font-size: 15px;
+  --font-size: var(--paragraph-size);
   font-family: inherit;
-  line-height: 1.4;
+  font-weight: var(--paragraph-weight);
+  line-height: var(--paragraph-line);
+  letter-spacing: var(--paragraph-spacing);
 }
 
 /* Cargo hard-coded some caption text at 24px/20px; bring it to the body size */
+/* Some headings carry their own inline line-height (e.g. 1); use the heading setting */
+.cg-page .cg-body h2[style*="line-height"] {
+  line-height: var(--heading-line) !important;
+}
+
+/* Cargo put size multipliers (--font-scale 1.2, 0.9, ...) inside the pages.
+   Ignore them: every size comes from typography.css. */
+.cg-page .cg-body [style*="--font-scale"] {
+  --font-scale: 1 !important;
+}
+
 .cg-page .cg-body [style*="font-size"] {
-  font-size: calc(var(--font-scale) * 15px) !important;
+  font-size: calc(var(--font-scale) * var(--paragraph-size)) !important;
 }
 
 .cg-page .cg-body b {
-  font-weight: 600;
+  font-weight: var(--bold-weight);
 }
 
-/* ---------- Media: same rounded corners as the homepage cards ---------- */
+/* Design-criteria gallery captions (Shift + Somna problems row) */
+.cg-page .gallery-criteria-caption .bodytext {
+  display: block;
+}
+
+/* ---------- Media: square corners ---------- */
 
 .cg-page .cg-media__frame,
 .cg-page .cg-slideshow {
-  border-radius: 6px;
+  border-radius: 0;
   overflow: hidden;
+  /* clip with a mask too: avoids 1px seams on videos at fractional widths */
+  clip-path: inset(0);
+  isolation: isolate;
 }
 
-/* Wider tabs for “Behind the scenes” (indicator step must match ProjectViews.tsx) */
+/* draw videos 1px past every edge so no sub-pixel seam/streak shows at the border */
+.cg-page .cg-media__frame > video {
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+}
+
+/* Tab width (indicator step must match TAB_WIDTH_PX in ProjectViews.tsx) */
 .floating-bar--project {
-  --floating-tab-w: 200px;
+  --floating-tab-w: 136px;
+}
+
+/* ---------- Prev / next project bar (under the Overview bar) ---------- */
+
+.floating-bar--projects {
+  /* 10px top + 36px bar + 6px gap */
+  top: calc(52px + var(--nav-h));
+  align-items: center;
+  justify-content: space-between;
+  /* 3 tabs wide: 3 tabs + 2 gaps + 6px padding */
+  width: calc(var(--floating-tab-w) * 3 + var(--floating-tab-gap) * 2 + 6px);
+  gap: 0;
+}
+
+.floating-bar__step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: var(--floating-tab-h);
+  border-radius: var(--pill-radius);
+  background: var(--glass-pill);
+  color: #111;
+  box-shadow: var(--glass-pill-shadow);
+  transition: opacity 0.2s;
+}
+
+.floating-bar__step:hover {
+  opacity: 0.6;
+}
+
+.cg-page .floating-bar .floating-bar__project-name {
+  font-size: var(--projnav-size);
+  font-weight: var(--projnav-weight);
+  line-height: var(--projnav-line);
+  letter-spacing: var(--projnav-spacing);
+  text-transform: var(--projnav-transform);
+  color: #111;
 }
 
 /* ---------- Bar tabs are buttons here (links on the homepage) ---------- */
 
 button.floating-bar__tab {
+  justify-content: center;
+  text-align: center;
   border: 0;
   background: transparent;
   font-family: inherit;
   cursor: pointer;
 }
+
+/* The bar sits inside .cg-body, which sizes every child; keep it the same as the homepage bar */
+.cg-page .floating-bar .floating-bar__tab,
+.cg-page .floating-bar .floating-bar__tab span {
+  font-size: var(--tab-size);
+  line-height: var(--tab-line);
+}
+
+.cg-page .floating-bar .floating-bar__count {
+  font-size: var(--count-size);
+  line-height: var(--count-line);
+}
+
+/* ---------- Media stack (components/MediaStack.tsx) ----------
+   Pinning, centering, sizing and layering are set inline by the component.
+   These rules only make the media fill each layer. */
+
+.cg-page .peel-stack .cg-media {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.cg-page .peel-stack .cg-media__frame {
+  border-radius: 0;
+}
+
+/* ---------- Project bar: one section bar (components/ProjectSections.tsx) ---------- */
+
+.project-bars {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  flex-direction: row; /* name bar + section bar side by side, centered as one group */
+  align-items: flex-start;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+/* project name: small bar left of the section bar (same look: grey bar, white pill inside) */
+.pbar--name {
+  position: relative;
+  flex: none;
+}
+.pbar--name {
+  overflow: hidden;
+  transition: width 0.55s cubic-bezier(0.32, 0.72, 0, 1); /* Apple-style spring-out */
+}
+.pbar__name-summary {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: opacity 0.22s ease 0.18s, filter 0.22s ease 0.18s;
+}
+.pbar--name.is-open .pbar__name-summary {
+  opacity: 0;
+  filter: blur(4px);
+  pointer-events: none;
+  transition-delay: 0s;
+}
+.pbar__projects {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: flex;
+  gap: 3px;
+  width: max-content;
+  opacity: 0;
+  filter: blur(4px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+.pbar--name.is-open .pbar__projects {
+  opacity: 1;
+  filter: none;
+  pointer-events: auto;
+  transition: opacity 0.35s ease 0.12s, filter 0.35s ease 0.12s;
+}
+.pbar__proj {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--pill-radius);
+  background: transparent;
+  color: rgba(0, 0, 0, 0.5);
+  font-family: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.pbar__proj:hover { color: rgba(0, 0, 0, 0.85); }
+.pbar__proj.is-current {
+  background: var(--glass-pill);
+  color: #111;
+  cursor: default;
+  box-shadow: var(--glass-pill-shadow);
+}
+button.pbar__proj.is-current { cursor: pointer; }
+.cg-page .pbar__proj,
+.cg-page .pbar__proj span {
+  font-size: var(--tab-size);
+  line-height: var(--tab-line);
+  font-weight: var(--tab-weight);
+  letter-spacing: var(--tab-spacing);
+}
+
+.pbar {
+  box-sizing: border-box;
+  height: 36px;
+  padding: 3px;
+  border-radius: var(--pill-radius);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  font-family: var(--font-main);
+  isolation: isolate;
+}
+
+/* the one bar: shows the current section; expands to all of them */
+.pbar--sections {
+  --pbar-tab-w: 112px;
+  --pbar-tab-h: 30px;
+  --pbar-gap: 3px;
+  position: relative;
+  width: 180px; /* closed */
+  overflow: hidden;
+  transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pbar--sections.is-open {
+  width: calc(var(--n) * var(--pbar-tab-w) + (var(--n) - 1) * var(--pbar-gap) + 6px);
+}
+
+.pbar__summary,
+.pbar__tab {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.cg-page .pbar__summary,
+.cg-page .pbar__summary span,
+.cg-page .pbar__tab span {
+  font-size: var(--tab-size);
+  line-height: var(--tab-line);
+  font-weight: var(--tab-weight);
+  letter-spacing: var(--tab-spacing);
+}
+
+.pbar__summary {
+  position: absolute;
+  inset: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--pill-radius);
+  background: var(--glass-pill);
+  color: #111;
+  box-shadow: var(--glass-pill-shadow);
+  transition: opacity 0.2s ease 0.12s; /* fades back in after the bar has shrunk */
+}
+.pbar--sections.is-open .pbar__summary {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+
+.pbar__tabs {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: flex;
+  gap: var(--pbar-gap);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.pbar--sections.is-open .pbar__tabs {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.25s ease 0.12s;
+}
+
+.pbar__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pbar-tab-w);
+  height: var(--pbar-tab-h);
+  border-radius: var(--pill-radius);
+  background: var(--glass-pill);
+  box-shadow: var(--glass-pill-shadow);
+  transform: translateX(calc(var(--i) * (var(--pbar-tab-w) + var(--pbar-gap))));
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pbar__tab {
+  position: relative;
+  z-index: 1;
+  width: var(--pbar-tab-w);
+  height: var(--pbar-tab-h);
+  border-radius: var(--pill-radius);
+  background: transparent;
+  color: rgba(0, 0, 0, 0.55);
+  transition: color 0.25s;
+}
+.pbar__tab:hover {
+  color: rgba(0, 0, 0, 0.85);
+}
+.pbar__tab.is-active {
+  color: #111;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pbar--sections,
+  .pbar__indicator {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* ---------- Somna: three text styles (title, subtitle, body) ----------
+   Every value comes from typography.css (--title-*, --subtitle-*, --body-*). Edit them there.
+   (The older Cargo tokens are mapped onto the three styles in typography.css.) */
+
+/* TITLE */
+.cg-page.type-3 .project-hero__title {
+  color: var(--project-title-color);
+}
+
+/* BODY: all running text on the page, colour included */
+.cg-page.type-3 .cg-body,
+.cg-page.type-3 .caption,
+.cg-page.type-3 .bodytext {
+  color: var(--body-color);
+}
+/* a description sitting right under a heading: same body style, a small gap above it */
+.cg-page.type-3 .desc {
+  --font-size: var(--body-size);
+  display: block;
+  margin-top: var(--subtitle-gap);
+  font-weight: var(--body-weight);
+  line-height: var(--body-line);
+  letter-spacing: var(--body-spacing);
+  color: var(--body-color);
+}
+.cg-page.type-3 .gallery-criteria-caption .bodytext {
+  --paragraph-size: var(--body-size);
+}
+
+/* SUBTITLE: every h2, caption title and the synopsis labels. Teal words inside keep their teal. */
+.cg-page.type-3 .cg-body h2,
+.cg-page.type-3 .feature-caption h2 {
+  color: var(--subtitle-color);
+}
+.cg-page.type-3 .feature-caption h2 {
+  margin: 0 0 var(--subtitle-gap);
+}
+.cg-page.type-3 .gallery-criteria-caption > b {
+  --font-size: var(--caption-size);
+  font-size: var(--caption-size);
+  display: block;
+  margin-bottom: var(--subtitle-gap);
+  font-weight: var(--subtitle-weight);
+  line-height: var(--subtitle-line);
+  letter-spacing: var(--subtitle-spacing);
+  color: var(--subtitle-color);
+}
+/* synopsis titles ("Synopsis", "Capabilities", "Date"): their own setting */
+.cg-page.type-3 .project-info b {
+  --font-size: var(--synopsis-title-size);
+  display: block;
+  margin-bottom: var(--subtitle-gap);
+  font-weight: var(--synopsis-title-weight);
+  line-height: var(--synopsis-title-line);
+  letter-spacing: var(--synopsis-title-spacing);
+  color: var(--synopsis-title-color);
+}
+/* Cargo set a few greys / blacks inline inside the synopsis; use the shared colours instead */
+.cg-page.type-3 .project-info * {
+  color: var(--synopsis-text-color) !important;
+}
+.cg-page.type-3 .project-info b,
+.cg-page.type-3 .project-info b * {
+  color: var(--synopsis-title-color) !important;
+}
+
+/* centred caption above an image: subtitle, then description */
+.cg-page .feature-caption {
+  text-align: center;
+}
+.cg-page .feature-caption b {
+  font-weight: var(--subtitle-weight);
+}
+.cg-page .feature-caption__text {
+  /* two lines at most: longer text gets a wider measure (--chars is set by the caption) */
+  max-width: max(44ch, calc(var(--chars, 0) * 0.5ch));
+  text-wrap: balance;
+  margin: 0 auto;
+}
+
+/* Process images sized like the stacked renders (MediaStack): as wide as the page,
+   but never taller than the window minus the same top/bottom margin, centred. */
+.cg-page .fit-media {
+  /* 244px = 2 x V_MARGIN in MediaStack.tsx + 100px of caption space; a block can set --fit-margin */
+  width: min(100%, calc((100vh - var(--fit-margin, 244px)) * var(--ratio)));
+  margin: 0 auto;
+}
+
+/* Sketch boards and refinement images: smaller than the page and centred.
+   --inset-width is the one number to change (share of the page width). */
+.cg-page .inset-media {
+  margin: 0 auto; /* its width is --content-width, see "One width, one gap" at the end of this file */
+}
+
+/* chevrons on the project bars only appear on hover */
+.pbar__summary svg,
+.pbar__name-summary svg {
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.pbar__summary:hover svg,
+.pbar__name-summary:hover svg,
+.pbar__summary:focus-visible svg,
+.pbar__name-summary:focus-visible svg {
+  opacity: 0.6;
+  transform: none;
+}
+
+/* keep the label dead-center in its pill: the (hover-only) chevron is out of the flow */
+.pbar__summary,
+.pbar__name-summary {
+  position: absolute;
+}
+.pbar__summary svg,
+.pbar__name-summary svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  margin-top: -5px;
+}
+.pbar__name-summary {
+  padding: 0 28px;
+}
+.pbar__summary svg,
+.pbar__name-summary svg {
+  transform: translateY(-2px);
+}
+.pbar__summary:hover svg,
+.pbar__name-summary:hover svg,
+.pbar__summary:focus-visible svg,
+.pbar__name-summary:focus-visible svg {
+  transform: none;
+}
+
+/* ---------- Synopsis block (Somna): short text on the left, facts list on the right ---------- */
+.project-info--stack {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) auto;
+  justify-content: space-between;
+  column-gap: 64px;
+  align-items: start;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+.project-info--stack .project-info__main {
+  text-align: left;
+}
+.project-info--stack p {
+  margin: 0;
+}
+.project-info__facts {
+  margin: 0;
+  text-align: left;
+}
+/* description and facts sit side by side, the pair centred on the page */
+.cg-page .project-info--stack {
+  grid-template-columns: minmax(0, 440px) auto; /* a comfortable line length for the description */
+  justify-content: center;
+  align-items: center;
+  column-gap: 64px;
+  max-width: none;
+  width: 100%;
+}
+.cg-page .project-info--stack .project-info__main {
+  text-align: left;
+}
+/* the description: the same size as the Category / Date text beside it, a step heavier */
+.cg-page.type-3 .project-info--stack .project-info__main p {
+  font-size: var(--synopsis-text-size);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.project-info__facts > div + div {
+  margin-top: 1.1em;
+}
+.cg-page.type-3 .project-info .project-info__facts dt {
+  color: var(--body-color) !important; /* the site's description grey (typography.css) */
+}
+.project-info__facts dd {
+  margin: 0;
+}
+/* names in the credits: same size as the rest of the list, just a touch heavier */
+.cg-page.type-3 .project-info__facts dd b {
+  display: inline; /* the "- role" follows on the same line */
+  font-size: inherit !important;
+  font-weight: 500;
+}
+.cg-page.type-3 .project-info__facts dd { white-space: nowrap; }
+
+/* A section that sits in the middle of the screen: narrower than the full width, vertically centered in the viewport */
+.view-center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  width: 70%; /* same side padding as .inset-media */
+  margin-inline: auto;
+}
+
+/* One section per screen (src/components/Screen.tsx) */
+.screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+}
+
+/* blocks that centre themselves with auto margins would otherwise shrink to their content inside a .screen */
+.screen > .fc-d {
+  width: 100%;
+}
+
+/* ---- Focused Concepts layout variants (temporary, see FcPicker) ---- */
+.fc-picker { position: fixed; left: 16px; bottom: 16px; z-index: 40; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.8); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.fc-picker button { font: inherit; font-size: 13px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; }
+.fc-picker button.is-on { background: #111; color: #fff; }
+
+.fc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--media-gap); }
+.fc-pair .cg-media { width: 100% !important; max-width: none !important; }
+.fc-head, .fc-c__head, .fc-head h2, .fc-c__head h2 { text-align: left; }
+.fc-head h2, .fc-c__head h2 { margin: 0; }
+.fc-head .desc { margin-top: 1.2em; max-width: 30em; }
+
+/* B: heading stays pinned on the left while the three pairs scroll past on the right */
+.fc-b { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--media-gap); align-items: start; }
+.fc-b__head { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+.fc-b__list { display: flex; flex-direction: column; gap: var(--media-gap); padding-block: 12svh; }
+
+/* C: heading on top (title left, text right), then each pair full width */
+.fc-c__head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--media-gap); align-items: start; margin-bottom: 40px; }
+.fc-c__head .desc { margin-top: 0; }
+.fc-c__list { display: flex; flex-direction: column; gap: var(--media-gap); }
+
+/* D: one screen, three columns; each concept is render over photo */
+.fc-d { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; max-width: 1280px; margin-inline: auto; }
+.fc-d__head { margin-bottom: 36px; }
+.fc-d__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--media-gap); }
+.fc-d__col { display: flex; flex-direction: column; gap: var(--media-gap); }
+.fc-d__col .cg-media { width: 100% !important; max-width: none !important; }
+
+/* E: like D, but title + text centered above, (no stagger) */
+.fc-e2 .fc-d__head, .fc-e2 .fc-d__head h2 { text-align: center; }
+.fc-e2 .fc-d__head .desc { margin-inline: auto; text-align: center; max-width: none; }
+/* E: size the three columns so heading + images (with the stagger) fit one screen, centered with equal space on every side */
+.fc-e2 { max-width: none; }
+.fc-e2 .fc-d__cols { width: min(70%, calc(1.5 * (100svh - 280px) + 2 * var(--media-gap))); margin-inline: auto; }
+
+/* caption titles are --caption-size; the description under them is plain body text */
+.cg-page.type-3 .gallery-criteria-caption .bodytext {
+  font-size: var(--body-size) !important;
+  line-height: var(--body-line) !important;
+  letter-spacing: var(--body-spacing) !important;
+}
+
+/* images that aren't 16:9 inside a pinned 16:9 frame: all as wide as a square that fills its height, centred */
+.cg-page .peel-stack .stack-centre {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  width: 56.25%; /* = 9 / 16 */
+  margin: 0 auto;
+}
+
+/* "Existing problems" photos: a little air between each photo and its caption */
+.cg-page .problem-cards .cg-media > .caption {
+  margin-top: 14px;
+}
+
+/* Focused Concepts: same tight gap as the "Existing problems" photos (Gallery gutter 0.5) */
+.cg-page .fc-e2 {
+  --media-gap: calc(var(--b) * 0.5);
+}
+
+/* the "What if…?" line: as big as the hero title, regular weight, even line lengths when it wraps */
+.cg-page.type-3 h2.question {
+  font-weight: 400 !important;
+  font-size: 48px !important;
+  line-height: 1.2 !important;
+  text-wrap: balance;
+}
+.cg-page.type-3 h2.question span {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+}
+
+/* …whose blue words start black, then turn blue (src/components/ColorIn.tsx) */
+.cg-page h2.question .color-in {
+  color: inherit;
+  transition: color 0.3s ease; /* resetting, off screen */
+}
+.cg-page h2.question .color-in.is-in {
+  color: rgb(34, 98, 126);
+  transition: color 0.5s ease 0.2s; /* length, then the pause before it starts */
+}
+.cg-page .fade-in h2.question .color-in.is-in { transition-delay: 0.6s; } /* after the phrase has faded in */
+@media (prefers-reduced-motion: reduce) {
+  .cg-page h2.question .color-in {
+    color: rgb(34, 98, 126);
+    transition: none;
+  }
+}
+
+/* CPAP therapy follows the description: the description's own empty space is enough above it, so it adds
+   none (otherwise the two stack up into a very big gap). --half = the room it needs to be centred:
+   (window - heading and image) / 2; the image is --content-width wide at 2707 x 991. */
+.cg-page #context {
+  --half: max(0px, calc((100svh - min(36.6vw, (100svh - 244px) * 0.651) - 84px) / 2));
+  scroll-margin-top: var(--half) !important; /* so the "Context" button still lands it centred */
+}
+.cg-page .screen.screen--follow {
+  min-height: 0;
+  padding-bottom: var(--half);
+}
+
+/* images one under another (Refinements) */
+.cg-page .image-column {
+  display: flex;
+  flex-direction: column;
+  gap: 80px; /* space between the images */
+}
+
+/* Refinement boards have white margins drawn into the files, so they're sized by what you actually see.
+   Surfacing: its drawings cover 89.5% of the file; enlarged so they span the same width as the photo above. */
+.cg-page .image-column > .board-fill {
+  width: 111.7%;
+  margin-inline: -5.85%;
+}
+/* Lid iterations: smaller, and nudged left because its drawing sits right of the file's middle */
+.cg-page .image-column > .board-centre {
+  width: 80%;
+  margin-inline: auto;
+  transform: translateX(-5%);
+}
+
+/* Final design renders (AnnotatedRender.tsx): part-name pills beside the device; the chosen part gets a marker.
+   The marker is in the render's own pixels (2000 wide), so it stays on the part at any size. */
+.cg-page .annotated {
+  position: relative;
+}
+.cg-page .annotated > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cg-page .annotated__mark {
+  opacity: 0;
+  transition: opacity 250ms ease;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.45));
+}
+.cg-page .annotated__mark.is-on {
+  opacity: 1;
+}
+.cg-page .annotated__ring {
+  fill: rgba(255, 255, 255, 0.12);
+  stroke: #fff;
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.8);
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cg-page .annotated__mark.is-on .annotated__ring {
+  transform: scale(1); /* the ring closes in on the part */
+}
+.cg-page .annotated__dot {
+  fill: #fff;
+}
+
+.cg-page .annotated__pills {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* hidden until the pointer is on the render (or a pill has keyboard focus) */
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+.cg-page .annotated:hover .annotated__pills,
+.cg-page .annotated:focus-within .annotated__pills {
+  opacity: 1;
+}
+.cg-page .annotated__pills--left {
+  left: 3%;
+  align-items: flex-start;
+}
+.cg-page .annotated__pills--right {
+  right: 3%;
+  align-items: flex-end;
+}
+.cg-page .annotated__pills button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 16px 8px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  font-family: var(--font-main);
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+  color: #111;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.cg-page .annotated__pills button:hover {
+  background: #ededed;
+}
+.cg-page .annotated__pills button[aria-pressed="true"] {
+  background: #111;
+  color: #fff;
+}
+/* circled +, turning into an x when the pill is on */
+.cg-page .annotated__plus {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transition: transform 250ms ease;
+}
+.cg-page .annotated__plus::before,
+.cg-page .annotated__plus::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+}
+.cg-page .annotated__plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.cg-page .annotated__pills button[aria-pressed="true"] .annotated__plus {
+  transform: rotate(45deg);
+}
+
+/* Full-bleed scene opening Final design: one whole screen, edge to edge (like the hero) */
+.cg-page .scene-bleed {
+  margin-inline: calc(var(--project-gap) * -1);
+}
+.cg-page .scene-bleed .cg-media,
+.cg-page .scene-bleed .cg-media__frame {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  aspect-ratio: auto;
+  padding: 0;
+  margin: 0;
+}
+
+/* the closing image sits on the bottom edge: no page padding under it */
+.cg-page:has(.scene-bleed--end) {
+  padding-bottom: 0;
+}
+
+/* Final concept: mood board + concept sketches side by side */
+.cg-page .concept-pair {
+  display: flex;
+  align-items: center;
+  gap: var(--media-gap);
+}
+.cg-page .concept-pair > div {
+  min-width: 0;
+}
+
+/* hero name on a light render (ProjectHero darkTitle) */
+.cg-page.type-3 .project-hero--dark .project-hero__title {
+  color: #111;
+}
+
+/* hero name a little lower (ProjectHero lowTitle); still clear of the round back button */
+.cg-page.type-3 .project-hero--low .project-hero__title {
+  bottom: 94px;
+  font-size: 32px !important; /* smaller, to leave air under the ring of devices */
+}
+
+/* Pocketto "Pain points": one tall photo beside two stacked ones, same gap as the Design Criteria cards.
+   The right column sets the height; the left photo fills it (2.03 matches its shape). */
+.cg-page .pain-grid {
+  --media-gap: calc(var(--b) * 0.5); /* Justify gutter 0.5 */
+  display: flex;
+  gap: var(--media-gap);
+}
+.cg-page .pain-grid > .cg-media { flex: 2.03 1 0; min-width: 0; max-width: none; margin: 0; }
+.cg-page .pain-grid > .cg-media > .cg-media__frame { flex: 1; height: auto; padding: 0; }
+.pain-grid__stack {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--media-gap);
+}
+.cg-page .pain-grid__stack > .cg-media { max-width: none; margin: 0; }
+
+/* "How might we" over a photo (src/components/TextOnImage.tsx) */
+.text-on-image {
+  position: relative;
+  container-type: inline-size;
+}
+.cg-page.type-3 .text-on-image h2 {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  font-size: 2.55cqw; /* the size the text had when it was part of the image */
+  font-weight: 400;
+  line-height: 1.55;
+}
+/* the page sets a size on every element; the words take the heading's */
+.cg-page.type-3 .text-on-image h2 span { font-size: inherit; line-height: inherit; }
+.text-on-image__line { white-space: nowrap; }
+.text-on-image__word {
+  white-space: pre;
+  opacity: 0;
+  filter: blur(6px);
+}
+.text-on-image.is-in .text-on-image__word {
+  opacity: 1;
+  filter: blur(0);
+  /* 0.3s wait, then one word every 90ms */
+  transition: opacity 0.6s ease, filter 0.6s ease;
+  transition-delay: calc(0.3s + var(--i) * 0.09s);
+}
+/* highlighted words: take the owner's lime once the whole question is there */
+.cg-page.type-3 .text-on-image.is-in .text-on-image__word--lit {
+  color: #cbf54b;
+  transition: opacity 0.6s ease, filter 0.6s ease, color 0.8s ease;
+  transition-delay: calc(0.3s + var(--i) * 0.09s), calc(0.3s + var(--i) * 0.09s), 2.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-page.type-3 .text-on-image .text-on-image__word--lit { color: #cbf54b; transition: none; }
+  .text-on-image .text-on-image__word { opacity: 1; filter: none; transition: none; }
+}
+
+/* Every picture in the block is as wide as a 16:9 .fit-media, whatever its own shape.
+   Wider than that shape is allowed to be taller than the window. */
+.cg-page .even-width .fit-media,
+.cg-page .even-width .problem-cards {
+  width: min(100%, calc((100vh - 244px) * 16 / 9));
+  max-width: none;
+  margin-inline: auto;
+}
+.cg-page .even-width .view-center { width: 100%; } /* otherwise the cards are held to 70% */
+
+/* ---------- One width, one gap, on every project page ----------
+   Width: that of a 16:9 image filling the screen. Gap: the one between the Design Criteria cards.
+   Full-bleed images and heroes go edge to edge instead; pictures squarer than 1.2 (.fit-media--tall)
+   keep to the window's height, or they'd be far taller than the screen. */
+.cg-page {
+  --content-width: min(100%, calc((100vh - 244px) * 16 / 9));
+  --media-gap: calc(var(--b) * 0.5);
+}
+.cg-page .cg-body .fit-media:not(.fit-media--tall),
+.cg-page .cg-body .even-width .fit-media,
+.cg-page .cg-body .inset-media,
+.cg-page .cg-body .view-center,
+.cg-page .cg-body .screen > .cg-justify,
+.cg-page .cg-body .fc-e2 .fc-d__cols {
+  width: var(--content-width);
+  max-width: none;
+  margin-inline: auto;
+}
+.cg-page .cg-body .fc-d { max-width: none; width: 100%; }
+.cg-page .cg-body .cg-grid,
+.cg-page .cg-body .cg-justify { gap: var(--media-gap); }
+.cg-page .cg-body .cg-gallery { column-gap: var(--media-gap); }
+
+/* Pocketto mood board */
+.cg-page .mood-grid { display: flex; align-items: flex-start; gap: var(--media-gap); }
+.mood-grid > div { min-width: 0; display: flex; flex-direction: column; gap: var(--media-gap); }
+.cg-page .mood-grid .cg-media { width: 100%; max-width: none; margin: 0; }
+
+
+/* ---------- Pocketto Final design, laid out like an Apple product page ---------- */
+.cg-page.type-3 .showcase .feature-caption h2 { font-size: 40px !important; }
+.showcase .stack-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* feature tiles: two small ones stacked, one tall one beside them */
+.cg-page .bento {
+  width: var(--content-width);
+  height: min(900px, 100svh - 150px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--media-gap);
+}
+.bento__tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: #f5f5f7;
+}
+.cg-page.type-3 .showcase .bento .feature-caption { text-align: left; padding: 28px 32px 0; position: relative; z-index: 1; }
+/* shrinks on narrow windows so titles stay on one line and both left tiles leave the same room below */
+.cg-page.type-3 .showcase .bento .feature-caption h2,
+.cg-page.type-3 .showcase .bento .feature-caption h2 b { font-size: min(28px, 1.65vw) !important; }
+.cg-page .bento .feature-caption__text { margin: 0; }
+.bento__media { flex: 1; min-height: 0; overflow: hidden; }
+.cg-page .bento__media .cg-media { height: 100%; width: 100%; max-width: none; margin: 0; }
+.cg-page .bento__media .cg-media__frame { height: 100%; padding: 0; }
+/* the renders have white backgrounds: multiply turns the white into the tile's grey; zoom crops the empty space */
+/* contain, so a short tile shrinks the device instead of cutting it off. Same device height in both:
+   74% x 1.07 (Air-gapped) = 47% x 1.68 (NFT) = about 79% of the space */
+.cg-page .bento__air .cg-media__frame > img { object-fit: contain; mix-blend-mode: multiply; transform: scale(1.07); }
+.cg-page .bento__nft .cg-media__frame > video { object-fit: contain; mix-blend-mode: multiply; transform: scale(1.68); }
+/* the phone render has its own dark backdrop */
+.cg-page .bento__phone { grid-column: 2; grid-row: 1 / span 2; background: #656467; } /* the render's top edge */
+.cg-page.type-3 .showcase .bento__phone .feature-caption h2,
+.cg-page.type-3 .showcase .bento__phone .feature-caption__text { color: #fff; }
+.cg-page .bento__phone .cg-media__frame > img {
+  object-position: 52% 50%;
+  top: auto; /* shorter than the tile and sat on its floor, so the phone comes out smaller */
+  height: 84%;
+  -webkit-mask-image: linear-gradient(transparent, #000 12%);
+  mask-image: linear-gradient(transparent, #000 12%);
+}
+.cg-page .bento__nft .cg-media__frame, .cg-page .bento__air .cg-media__frame { background: #f5f5f7; } /* something for multiply to blend with */
+
+/* Pocketto pain points popping out around the device (PainPoints.tsx) */
+.pain-pop { position: relative; container-type: inline-size; aspect-ratio: var(--ratio); }
+.pain-pop img { position: absolute; display: block; }
+.pain-pop ul { margin: 0; padding: 0; list-style: none; }
+.cg-page.type-3 .pain-pop li {
+  position: absolute;
+  width: 15.6cqw;
+  height: 5.25cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  font-size: 1.3cqw;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #000;
+  background: #f2f2f2;
+  border-radius: 1.3cqw;
+  opacity: 0;
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.4);
+}
+.cg-page.type-3 .pain-pop.is-in li {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  /* 0.25s wait, then one label every 180ms, each overshooting a little */
+  transition:
+    opacity 0.3s ease,
+    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(0.25s + var(--i) * 0.18s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-page.type-3 .pain-pop li { opacity: 1; transform: translate(-50%, -50%); transition: none; }
+}
+
+/* Project descriptions fade in (FadeIn.tsx): the paragraph, then the facts beside it */
+.fade-in > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.fade-in.is-in > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s ease 0.1s,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+.fade-in.is-in > * + * { transition-delay: 0.35s; }
+@media (prefers-reduced-motion: reduce) {
+  .fade-in > * { opacity: 1; transform: none; transition: none; }
+}
+
+/* Section fade-in (useSectionFade.ts): text first, then images */
+.cg-page [data-fade] {
+  opacity: 0;
+  translate: 0 16px;
+}
+.cg-page [data-fade][data-in] {
+  opacity: 1;
+  translate: 0 0;
+  transition-property: opacity, translate;
+  transition-duration: 0.9s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* the pain-point labels pop once their block has faded in */
+.cg-page.type-3 [data-fade] .pain-pop.is-in li,
+.cg-page.type-3 .pain-pop[data-fade].is-in li { transition-delay: calc(0.9s + var(--i) * 0.18s); }
+
+/* Highlighter that sweeps across words (ColorIn.tsx with className="mark-in") */
+.cg-page h2.question .mark-in {
+  color: inherit;
+  font-size: inherit;
+  background: linear-gradient(#fce38e, #fce38e) left / 0 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone; /* each line gets its own sweep if the words wrap */
+}
+.cg-page h2.question .mark-in.is-in {
+  background-size: 100% 100%;
+  transition: background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.1s; /* after the phrase has faded in */
+}
+@media (prefers-reduced-motion: reduce) {
+  .cg-page h2.question .mark-in { background-size: 100% 100%; transition: none; }
+}
+
+/* Four photos in two rows, at the page's one width and gap (Shift: existing solutions) */
+.cg-page .quad-grid {
+  display: grid;
+  grid-template-columns: 986fr 794fr; /* the photos' own widths, so each row lines up */
+  gap: var(--media-gap);
+  --fit-margin: 300px; /* room for the bar and heading: bigger = smaller grid */
+}
+.cg-page .quad-grid > .cg-media { width: 100%; max-width: none; margin: 0; }
+
+/* Shift final design, cropped to 16:9: keep the tops of these three */
+.cg-page .cg-media__frame > video[src$="reset_animation_yellow.png.mp4"] { object-position: 50% 30%; }
+.cg-page .cg-media__frame > img[src$="UI_work_rythm.png"] { object-position: 50% 35%; }
+.cg-page .cg-media__frame > img[src$="UI_device_pairing.png"] { object-position: 50% 55%; }

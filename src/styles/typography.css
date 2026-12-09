@@ -1,0 +1,154 @@
+/*
+ * ====================================================================
+ *  TYPOGRAPHY - the one place to edit text on the whole site
+ * ====================================================================
+ *  The whole website uses THREE text styles, plus the project name and the logo:
+ *
+ *    TITLE     the big line on a page: homepage intro, "Hey, I'm Sam Zhan", the project name
+ *    SUBTITLE  every heading: card titles, "Control Knob", "CPAP therapy", "Experience" blocks
+ *    BODY      everything else: descriptions, nav and tab labels, captions, lists, footer
+ *
+ *  Each has: size (px), weight (400 regular, 500 medium, 600 semibold),
+ *  line-height (a multiple of the size) and letter-spacing (em).
+ *  Save, and every page follows. Nothing else in the site sets its own text size.
+ *
+ *  The old names further down (--nav-size, --heading-size ...) are NOT for editing.
+ *  They just point at these three styles so older markup keeps working.
+ * ==================================================================== */
+
+:root {
+  /* ---------- Fonts ---------- */
+  --font-main: "Helvetica Neue", Helvetica, Arial, sans-serif; /* all text */
+  --font-logo: "Avenir Next", Avenir, "Helvetica Neue", Helvetica, Arial, sans-serif; /* the wordmark only */
+
+  /* ---------- 1. TITLE ---------- */
+  --title-size: 64px;
+  --title-weight: 500;
+  --title-line: 1.08;
+  --title-spacing: -0.025em;
+  --title-color: #111;
+
+  /* ---------- 2. SUBTITLE ---------- */
+  --subtitle-size: 28px;
+  --subtitle-weight: 500;
+  --subtitle-line: 1.2;
+  --subtitle-spacing: 0;
+  --subtitle-color: rgba(0, 0, 0, 0.85);
+  --caption-size: 20px; /* captions under images/videos: between body (16) and subtitle (28) */
+  --subtitle-gap: 6px; /* space between a subtitle and the description under it */
+
+  /* ---------- 3. BODY ---------- */
+  --body-size: 16px;
+  --body-weight: 400;
+  --body-line: 1.4;
+  --body-spacing: 0;
+  --body-color: rgba(0, 0, 0, 0.5); /* grey used for descriptions on the Somna page */
+
+  /* ---------- Project name (the big title at the top of a project page) ---------- */
+  --project-title-size: 48px;
+  --project-title-weight: 500;
+  --project-title-line: 1.1;
+  --project-title-spacing: -0.01em;
+  --project-title-color: #111;
+
+  /* ---------- Synopsis block on project pages (under the hero image) ----------
+     Two separate settings, independent of the three main styles above. */
+
+  /* Synopsis TITLES: "Synopsis", "Capabilities", "Date" */
+  --synopsis-title-size: 28px;
+  --synopsis-title-weight: 500;
+  --synopsis-title-line: 1.2;
+  --synopsis-title-spacing: 0;
+  --synopsis-title-color: rgba(0, 0, 0, 0.85);
+
+  /* Synopsis DESCRIPTION: the text under those titles */
+  --synopsis-text-size: 16px;
+  --synopsis-text-weight: 400;
+  --synopsis-text-line: 1.4;
+  --synopsis-text-spacing: 0;
+  --synopsis-text-color: #111;
+
+  /* ---------- The wordmark (the one exception) ---------- */
+  --logo-size: 20px;
+  --logo-weight: 600;
+  --logo-line: 1.2;
+  --logo-spacing: 0;
+
+  /* ================= Older names: derived, do not edit ================= */
+
+  /* homepage intro = TITLE; project name and page h1 = PROJECT TITLE */
+  --intro-size: var(--title-size);
+  --intro-weight: var(--title-weight);
+  --intro-line: var(--title-line);
+  --intro-spacing: var(--title-spacing);
+  --hero-title-size: var(--project-title-size);
+  --hero-title-weight: var(--project-title-weight);
+  --hero-title-line: var(--project-title-line);
+  --hero-title-spacing: var(--project-title-spacing);
+  --h1-size: var(--project-title-size);
+  --h1-weight: var(--project-title-weight);
+  --h1-line: var(--project-title-line);
+  --h1-spacing: var(--project-title-spacing);
+
+  /* headings inside project pages = SUBTITLE */
+  --heading-size: var(--subtitle-size);
+  --heading-weight: var(--subtitle-weight);
+  --heading-line: var(--subtitle-line);
+  --heading-spacing: var(--subtitle-spacing);
+  --bold-weight: var(--subtitle-weight);
+
+  /* bars, tabs, labels, paragraphs, anything else = BODY (the synopsis has its own settings above) */
+  --nav-size: var(--body-size);
+  --nav-weight: var(--body-weight);
+  --nav-line: var(--body-line);
+  --nav-spacing: var(--body-spacing);
+  --tab-size: var(--body-size);
+  --tab-weight: var(--body-weight);
+  --tab-line: var(--body-line);
+  --tab-spacing: var(--body-spacing);
+  --count-size: var(--body-size);
+  --count-weight: var(--body-weight);
+  --count-line: var(--body-line);
+  --count-spacing: var(--body-spacing);
+  --card-size: var(--body-size);
+  --card-weight: var(--body-weight);
+  --card-line: var(--body-line);
+  --card-spacing: var(--body-spacing);
+  --projnav-size: var(--body-size);
+  --projnav-weight: var(--body-weight);
+  --projnav-line: var(--body-line);
+  --projnav-spacing: var(--body-spacing);
+  --projnav-transform: none;
+  --synopsis-size: var(--synopsis-text-size);
+  --synopsis-weight: var(--synopsis-text-weight);
+  --synopsis-line: var(--synopsis-text-line);
+  --synopsis-spacing: var(--synopsis-text-spacing);
+  --paragraph-size: var(--body-size);
+  --paragraph-weight: var(--body-weight);
+  --paragraph-line: var(--body-line);
+  --paragraph-spacing: var(--body-spacing);
+  --base-size: var(--body-size);
+  --base-weight: var(--body-weight);
+  --base-line: var(--body-line);
+  --base-spacing: var(--body-spacing);
+}
+
+/* Classes for pages written with utility classes (About, Archive, 404) */
+.t-title {
+  font-size: var(--title-size);
+  font-weight: var(--title-weight);
+  line-height: var(--title-line);
+  letter-spacing: var(--title-spacing);
+}
+.t-subtitle {
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  line-height: var(--subtitle-line);
+  letter-spacing: var(--subtitle-spacing);
+}
+.t-body {
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  line-height: var(--body-line);
+  letter-spacing: var(--body-spacing);
+}

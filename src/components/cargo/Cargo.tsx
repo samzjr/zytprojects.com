@@ -14,6 +14,7 @@
  */
 import { Children, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import ClickToPlayVideo from "./ClickToPlayVideo";
+import AutoplayVideo from "./AutoplayVideo";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -129,7 +130,7 @@ export function Media({
         {video && !autoplay ? (
           <ClickToPlayVideo src={src} loop={loop} />
         ) : video ? (
-          <video src={src} autoPlay muted loop={loop} playsInline preload="metadata" />
+          <AutoplayVideo src={src} loop={loop} />
         ) : (
           <img src={src} alt={alt} loading="lazy" decoding="async" />
         )}

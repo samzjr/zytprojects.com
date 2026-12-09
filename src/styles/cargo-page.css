@@ -35,7 +35,7 @@
 }
 
 .cg-header__link {
-  font-family: HelveticaNeue-Light, "Helvetica Neue Light", "Helvetica Neue", Helvetica, sans-serif;
+  font-family: var(--font-main);
   font-weight: 400;
   font-size: calc(var(--b) * 1.65);
   line-height: 1.5;
@@ -67,7 +67,7 @@
   display: block;
   --font-scale: 1;
   --font-size: calc(var(--b) * 1.5);
-  font-family: HelveticaNeue-Light, "Helvetica Neue Light", "Helvetica Neue", Helvetica, sans-serif;
+  font-family: var(--font-main);
   font-weight: 400;
   line-height: 1.2;
   color: #000;
@@ -85,7 +85,7 @@
 
 .cg-body h1 {
   --font-size: calc(var(--b) * 3.5);
-  font-family: "Helvetica Neue", Helvetica, sans-serif;
+  font-family: var(--font-main);
   font-weight: 400;
   line-height: 1.5;
   color: rgba(0, 0, 0, 0.85);
@@ -94,7 +94,7 @@
 
 .cg-body h2 {
   --font-size: calc(var(--b) * 2.5);
-  font-family: HelveticaNeue-Light, "Helvetica Neue Light", "Helvetica Neue", Helvetica, sans-serif;
+  font-family: var(--font-main);
   font-weight: 400;
   line-height: 1.2;
   color: #000;
@@ -235,7 +235,6 @@
   position: relative;
   width: 100%;
   height: calc(var(--b) * 50);
-  cursor: pointer;
 }
 
 .cg-slideshow > img {

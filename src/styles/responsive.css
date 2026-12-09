@@ -1,0 +1,176 @@
+/*
+ * Tablet and phone. The owner's rules:
+ *  - the SAME layout and structure as on a computer (same columns and rows), only sized to fit;
+ *  - but NOT one section per screen: that is for computers. Here sections follow closely.
+ * So nothing here stacks side-by-side columns; it shrinks type and gaps, closes up the
+ * vertical space, and handles what needs a mouse.
+ * Everything is inside a screen-size condition, so desktop is untouched. Imported last.
+ */
+
+/* ============================================================== TABLET + PHONE */
+@media (max-width: 1100px) {
+  .fc-picker { display: none; } /* the temporary layout switcher */
+  .cg-page { overflow-x: clip; }
+  .cg-page .cg-set { column-gap: calc(var(--gutter, 1) * 0.9vw); } /* by width: height-based gaps outgrow a narrow screen */
+  .cg-page .project-info--stack {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 32px;
+    padding-inline: 16px;
+  }
+}
+
+/* upright: a whole screen would crop the heroes and scenes down to a sliver */
+@media (max-width: 1100px) and (orientation: portrait) {
+  .cg-page .project-hero--overlay .cg-media,
+  .cg-page .project-hero--overlay .cg-media__frame { height: min(82svh, 112vw); }
+  .cg-page .scene-bleed .cg-media { height: auto; }
+  .cg-page .scene-bleed .cg-media__frame { height: 0; padding-bottom: calc(100% / var(--ar)); }
+}
+
+/* ============================================= no tall sections (not on computers)
+   Same condition as FLAT in MediaStack.tsx. */
+@media (max-width: 700px), (max-width: 1100px) and (orientation: portrait), (max-height: 520px) {
+  .cg-page .screen { min-height: 0; padding-block: clamp(22px, 5vw, 40px); }
+  .cg-page .screen.screen--follow { padding-bottom: 22px; }
+  .cg-page #context { scroll-margin-top: 64px !important; }
+  .cg-page .cg-body .view-center,
+  .cg-page .cg-body .fc-d { min-height: 0; }
+  /* empty lines used as spacing */
+  .cg-page section > br,
+  .cg-page .screen > br,
+  .cg-page .cg-unit > br { display: none; }
+  .cg-page .image-column { gap: 20px; }
+  /* breathing room between a heading / its text and the picture under it */
+  .cg-page .feature-caption,
+  .cg-page .fc-d__head,
+  .cg-page span.desc { margin-bottom: 28px; }
+  .cg-page .cg-unit > h2:not(.question) { margin-bottom: 28px; }
+  /* the looping renders are tall with white above and below the product: trim it */
+  .cg-page .cg-slideshow { width: min(100%, 420px); height: auto; aspect-ratio: 4 / 5; margin-inline: auto; }
+  .cg-page .cg-slideshow > img { object-fit: cover; }
+
+  /* the pinned, switching image stacks need a screen of empty space around them: show their images
+     one under another instead (MediaStack.tsx stops driving them) */
+  .cg-page .peel-stack { height: auto !important; margin-block: 0 !important; }
+  .cg-page .peel-stack__pin { position: static !important; }
+  .cg-page .peel-stack__frame {
+    display: flex;
+    flex-direction: column;
+    gap: var(--media-gap);
+    width: 100% !important;
+    height: auto !important;
+  }
+  .cg-page .peel-stack__layer {
+    position: static !important;
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  .cg-page .peel-stack .stack-centre { height: auto; }
+  .cg-page .showcase .stack-video { height: auto; }
+}
+
+/* a phone on its side */
+@media (max-height: 520px) {
+  .cg-page { --content-width: min(100%, calc((100svh - 110px) * 16 / 9)); }
+  .cg-page .fit-media { --fit-margin: 110px !important; }
+}
+
+/* ====================================================================== PHONE */
+@media (max-width: 700px) {
+  :root {
+    --title-size: 34px;
+    --subtitle-size: 17px;
+    --caption-size: 12px;
+    --body-size: 11px;
+    --project-title-size: 28px;
+    --synopsis-title-size: 17px;
+    --synopsis-text-size: 11px;
+    --subtitle-gap: 3px;
+  }
+
+  /* ---------- project pages ---------- */
+  .cg-page { --media-gap: 4px; }
+  .cg-page .cg-justify,
+  .cg-page .cg-gallery,
+  .cg-page .cg-grid { gap: var(--media-gap); }
+
+  .cg-page .project-info--stack { column-gap: 16px; padding-inline: 8px; }
+  .cg-page .feature-caption { padding-inline: 8px; }
+  .cg-page .problem-cards .cg-media > .caption,
+  .cg-page .cg-media > .caption { margin-top: 12px; }
+  .cg-page.type-3 h2.question { font-size: 22px !important; padding-inline: 8px; }
+  .cg-page.type-3 .showcase .feature-caption h2 { font-size: 20px !important; }
+  .cg-page.type-3 .project-hero--low .project-hero__title { font-size: 22px !important; }
+  .cg-page.type-3 .project-hero--overlay .project-hero__title { bottom: 22px; padding-inline: 12px; }
+  .cg-page .image-column { gap: 24px; }
+  .cg-page .fc-c__head { margin-bottom: 16px; }
+
+  /* feature tiles: same two-and-one grid */
+  .cg-page .bento { height: min(100svh - 150px, 140vw); }
+  .cg-page.type-3 .showcase .bento .feature-caption { padding: 10px 10px 0; margin-bottom: 16px; }
+  .cg-page.type-3 .showcase .bento .feature-caption h2,
+  .cg-page.type-3 .showcase .bento .feature-caption h2 b { font-size: 12px !important; }
+  .cg-page .bento .feature-caption__text { font-size: 9.5px; line-height: 1.35; }
+
+  /* the phone tile is narrow: a shorter picture, so the phone and wallet are both in it */
+  .cg-page .bento__phone .cg-media__frame > img { height: 42%; }
+
+  /* pain points still ring the device; the labels are bigger relative to it so they can be read */
+  .cg-page.type-3 .pain-pop li { width: 27cqw; height: 9cqw; font-size: 2.5cqw; border-radius: 2.2cqw; }
+
+  /* part names still sit either side of the render, much smaller */
+  .cg-page .annotated__pills { gap: 3px; }
+  .cg-page .annotated__pills--left { left: 1%; }
+  .cg-page .annotated__pills--right { right: 1%; }
+  .cg-page .annotated__pills button { gap: 3px; padding: 2px 6px 2px 3px; font-size: 8px; line-height: 11px; }
+  .cg-page .annotated__plus { width: 10px; height: 10px; }
+  .cg-page .annotated__plus::before,
+  .cg-page .annotated__plus::after { width: 5px; }
+
+  /* ---------- project bars ---------- */
+  :root { --tab-size: 14px; }
+  .project-bars { top: 8px; }
+  .pbar--sections { width: 128px; }
+  .pbar--sections.is-open {
+    --pbar-tab-w: calc((100vw - 24px - 6px - (var(--n) - 1) * var(--pbar-gap)) / var(--n));
+  }
+  /* only one bar fits when expanded */
+  .project-bars:has(.pbar--sections.is-open) .pbar--name,
+  .project-bars:has(.pbar--name.is-open) .pbar--sections { display: none; }
+  .pbar__proj { padding: 0 11px; }
+  .pbar__name-summary { padding: 0 18px; }
+  .pbar__summary svg,
+  .pbar__name-summary svg { display: none; }
+
+  /* ---------- homepage, bottom bar, about ---------- */
+  /* a smaller bar (256px wide), leaving room for the folder button beside it */
+  .site-nav,
+  .site-nav:not(.is-hidden):hover { --nav-tab-w: 68px; --nav-tab-h: 40px; --nav-logo-w: 104px; border-radius: 24px; }
+  .site-nav__pill,
+  .site-nav__logo { font-size: 15px; }
+  .site-nav-folder { left: min(50% + 134px, 100% - 48px); bottom: 18px; width: 44px; height: 44px; }
+  .site-nav-folder svg { width: 22px; height: 22px; }
+  .home-card__label { top: 8px; left: 8px; padding: 5px 10px; white-space: nowrap; font-size: 12px; }
+
+  .wall { gap: 6px; }
+  .print figcaption { font-size: 10px; }
+  .print__pin { width: 22px; height: 22px; margin-left: -9px; top: -10px; }
+  .about-overlay { padding: 8px 6px; }
+  .about-top { padding-top: 56px; }
+
+  /* ---------- archive globe: no room beside the photo, so text goes above and below ---------- */
+  .ag__title { left: 20px; top: 56px; font-size: 34px; max-width: calc(100% - 40px); }
+  .ag__desc { left: 20px; top: auto !important; bottom: 40px; width: calc(100% - 40px); }
+  .ag__meta { left: 20px; right: auto; top: 140px !important; text-align: left; }
+}
+
+/* ====================================================================== TOUCH */
+@media (hover: none) {
+  .cg-page .annotated__pills { opacity: 1; }
+  /* a tap must not leave a card stuck in its hover look */
+  .home-card:hover .home-card__label { background: rgba(255, 255, 255, 0.92); color: #111; }
+  .home-card:hover .home-card__dot { color: rgba(0, 0, 0, 0.35); }
+  .home-card:hover .home-card__label .home-card__arrow { max-width: 0; margin-left: -10px; opacity: 0; }
+  .ag__hint { display: none; } /* "scroll up to enter" needs a mouse wheel */
+}

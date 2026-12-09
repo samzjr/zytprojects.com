@@ -1,0 +1,296 @@
+/* Archive desk (components/ArchiveDesk.tsx): a folder on a blank page. Closed: the right half of a grey folder with a tab per project sticking out; open: the cover turns onto the left page and the folder lies flat like a book. */
+
+.desk {
+  --folder-h: 290px;
+  --photo-w: clamp(170px, 19vw, 290px); /* base width of a photo (each varies a little) */
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* ---------- the open folder: flat like a book, a left page and a right page ---------- */
+.book {
+  --fw: min(94vw, 1240px, calc((100vh - 90px) * 1.62)); /* folder width */
+  --fh: calc(var(--fw) / 1.62);
+  --tab-w: 26px; /* how far a tab sticks out */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 300;
+  width: var(--fw);
+  height: var(--fh);
+  margin: calc(var(--fh) / -2) 0 0 calc(var(--fw) / -2);
+  --closed-scale: 0.85; /* size of the closed folder */
+  perspective: 2600px;
+  /* closed: only the right half shows, centered on the page */
+  transform: translateX(-25%) scale(var(--closed-scale));
+  transition: transform 1s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.desk.is-open .book { transform: none; }
+.book__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: #b8b8b6;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 14px 30px rgba(0, 0, 0, 0.16);
+}
+.book__panel--left {
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease 0.35s;
+  border-radius: 10px 0 0 10px;
+  background: linear-gradient(90deg, #bdbdbb 0%, #b6b6b4 88%, #a6a6a4 100%);
+}
+.desk.is-open .book__panel--left { opacity: 1; }
+.book__panel--right {
+  right: 0;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(90deg, #a6a6a4 0%, #b6b6b4 12%, #bdbdbb 100%);
+}
+
+/* a sheet sits on the right page and turns over the spine (the middle) to the left page */
+.sheet {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 43.5%;
+  height: 88%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.95s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sheet.is-left { transform: rotateY(-180deg); }
+
+.sheet__face {
+  position: absolute;
+  inset: 0;
+  background: #f8f8f6;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+.sheet__face--front { border-radius: 0 2px 2px 0; }
+.sheet__face--back { transform: rotateY(180deg); border-radius: 2px 0 0 2px; } /* turned over: reads normally on the left page */
+
+/* small tab on the outer edge, name written vertically, joined to the sheet with concave curves */
+.sheet__tab {
+  --r: 8px;
+  position: absolute;
+  width: var(--tab-w);
+  padding: 7px 0 0;
+  border: 0;
+  background: #f8f8f6;
+  color: rgba(0, 0, 0, 0.55);
+  font-family: var(--font-main);
+  font-size: 9.5px;
+  line-height: var(--tab-w);
+  cursor: pointer;
+  transition: top 0.7s cubic-bezier(0.32, 0.72, 0, 1), height 0.7s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), color 0.2s ease;
+}
+.sheet__tab span {
+  display: block;
+  height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  writing-mode: vertical-rl; /* reads top to bottom */
+  text-align: left;
+}
+.sheet__tab::before,
+.sheet__tab::after {
+  content: "";
+  position: absolute;
+  width: var(--r);
+  height: var(--r);
+  pointer-events: none;
+}
+.sheet__tab--r { left: 100%; border-radius: 0 9px 9px 0; box-shadow: 0.5px 0 0 rgba(0, 0, 0, 0.1); }
+.sheet__tab--r::before { left: 0; top: calc(var(--r) * -1); background: radial-gradient(circle at 100% 0, transparent var(--r), #f8f8f6 calc(var(--r) + 0.5px)); }
+.sheet__tab--r::after { left: 0; bottom: calc(var(--r) * -1); background: radial-gradient(circle at 100% 100%, transparent var(--r), #f8f8f6 calc(var(--r) + 0.5px)); }
+.sheet__tab--l { right: 100%; border-radius: 9px 0 0 9px; box-shadow: -0.5px 0 0 rgba(0, 0, 0, 0.1); }
+.sheet__tab--l::before { right: 0; top: calc(var(--r) * -1); background: radial-gradient(circle at 0 0, transparent var(--r), #f8f8f6 calc(var(--r) + 0.5px)); }
+.sheet__tab--l::after { right: 0; bottom: calc(var(--r) * -1); background: radial-gradient(circle at 0 100%, transparent var(--r), #f8f8f6 calc(var(--r) + 0.5px)); }
+.sheet__tab--r:hover { transform: translateX(3px); color: #111; }
+.sheet__tab--l:hover { transform: translateX(-3px); color: #111; }
+.sheet.is-front .sheet__tab { color: #111; font-weight: 600; }
+
+.sheet__hole {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #1b1b1b;
+}
+.sheet__face--front .sheet__hole { left: 3.2%; }
+.sheet__face--back .sheet__hole { right: 3.2%; }
+
+.sheet__photo {
+  position: absolute;
+  top: 7%;
+  bottom: 24%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+}
+.sheet__face--front .sheet__photo,
+.sheet__face--front .sheet__cap { left: 11%; right: 8%; }
+.sheet__face--back .sheet__photo,
+.sheet__face--back .sheet__cap { left: 8%; right: 11%; }
+.sheet__photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto; /* keep each photo's own aspect ratio */
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sheet__photo:hover img { transform: scale(1.03); }
+
+.sheet__cap {
+  position: absolute;
+  bottom: 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-family: var(--font-main);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.sheet__cap strong { font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #111; }
+.sheet__cap span { color: rgba(0, 0, 0, 0.55); }
+
+/* the cover: same cardboard as the inside, hinged on the spine; opening turns it onto the left page */
+.cover {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  width: 43.9%;
+  height: 92%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 500;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.32, 0.72, 0, 1), z-index 0s;
+}
+.desk.is-open .cover {
+  transform: rotateY(-180deg);
+  cursor: default;
+  pointer-events: none;
+  z-index: 90; /* once it has turned, the left-page sheet lies on top of it */
+  transition: transform 1s cubic-bezier(0.32, 0.72, 0, 1), z-index 0s 0.5s;
+}
+.desk:not(.is-open) .cover:hover { transform: rotateY(-7deg); }
+.cover__face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 0 6px 6px 0;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+.cover__face--front { background: linear-gradient(90deg, #a6a6a4 0%, #b8b8b6 10%, #bdbdbb 100%); }
+.cover__face--back { transform: rotateY(180deg); border-radius: 6px 0 0 6px; background: linear-gradient(90deg, #bdbdbb 0%, #b6b6b4 88%, #a6a6a4 100%); }
+.cover__title,
+.cover__sub {
+  position: absolute;
+  color: #111;
+  font-family: var(--font-main);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+.cover__title { left: 9%; top: 8%; font-size: 12px; }
+.cover__sub { right: 7%; bottom: 6%; font-size: 8.5px; font-weight: 500; letter-spacing: 0.12em; }
+
+
+/* ---------- full-size view; click it to flip to the info side ---------- */
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 400; /* above the folder (300) and every photo */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 18, 20, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: lb-in 0.4s ease;
+  cursor: zoom-out;
+}
+@keyframes lb-in { from { opacity: 0; } }
+.lb__card {
+  position: relative;
+  perspective: 1600px;
+  cursor: none; /* the "flip" label stands in for the cursor */
+}
+/* label that follows the cursor over the big photo */
+.lb__tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 410;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow);
+  color: #111;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.lb__inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.lb__inner.is-flipped { transform: rotateY(180deg); }
+.lb__face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.lb__front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* back of the print: plain paper with the details */
+.lb__back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 7%;
+  background: #fbfaf7;
+  background-image: repeating-linear-gradient(0deg, transparent 0 31px, rgba(0, 0, 0, 0.04) 31px 32px);
+}
+.lb__no { color: rgba(0, 0, 0, 0.4); font-size: 13px; letter-spacing: 0.08em; }
+.lb__back h2 { color: #111; }
+.lb__back p { max-width: 36em; color: rgba(0, 0, 0, 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet { transition-duration: 0.01ms; }
+}

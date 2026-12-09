@@ -11,7 +11,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="w-full px-6 md:px-10 py-6 md:py-8 flex items-center justify-between text-[15px] tracking-tight bg-white sticky top-0 z-40">
+      <header className="w-full px-6 md:px-10 py-6 md:py-8 flex items-center justify-between tracking-tight bg-white sticky top-0 z-40">
         <Link
           href="/"
           className="font-medium text-black hover:opacity-70 transition-opacity"
@@ -21,7 +21,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8 text-[15px]">
+        <nav className="hidden md:flex items-center gap-8">
           <Link
             href="/archive"
             className={`transition-opacity hover:opacity-60 ${
@@ -54,7 +54,7 @@ export default function Navbar() {
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 top-[72px] bg-white z-30 flex flex-col justify-between px-8 py-10 md:hidden animate-in fade-in duration-200">
-          <nav className="flex flex-col gap-6 text-2xl font-medium tracking-tight">
+          <nav className="flex flex-col gap-6 t-subtitle">
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
@@ -78,7 +78,7 @@ export default function Navbar() {
             </Link>
           </nav>
 
-          <div className="flex flex-col gap-3 text-sm text-neutral-600 border-t border-neutral-200 pt-6">
+          <div className="flex flex-col gap-3 text-neutral-600 border-t border-neutral-200 pt-6">
             <a
               href="mailto:samzhan1209@gmail.com"
               className="hover:text-black transition-colors"

@@ -1,0 +1,41 @@
+/* Dev-only layout editor (components/LayoutEditor.tsx) and the blocks it arranges (lib/arrange.tsx). */
+
+/* a block with a chosen width: inner width rules give way to it */
+.cg-page .lay__body.lay--w .inset-media,
+.cg-page .lay__body.lay--w .fit-media {
+  width: 100%;
+}
+.lay__end {
+  order: 999;
+}
+
+html[data-lay-editing] .lay__body:hover { outline: 1px dashed #2f6fd6; outline-offset: -1px; cursor: pointer; }
+html[data-lay-editing] .lay[data-lay-selected] > .lay__body { outline: 2px solid #2f6fd6; outline-offset: -2px; }
+
+.lay-panel {
+  position: fixed;
+  top: 12px;
+  right: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 240px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  color: #111;
+  font: 13px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.lay-panel--closed { width: auto; padding: 6px; }
+.lay-panel p { margin: 0; color: #666; }
+.lay-panel .lay-panel__name { color: #111; font-weight: 600; word-break: break-word; }
+.lay-panel label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
+.lay-panel input[type="range"] { width: 100%; }
+.lay-panel button { flex: 1; padding: 6px 10px; border: 1px solid #ddd; border-radius: 7px; background: #fafafa; color: #111; cursor: pointer; }
+.lay-panel button:disabled { opacity: 0.4; cursor: default; }
+.lay-panel .lay-panel__save { background: #111; border-color: #111; color: #fff; }
+.lay-panel__row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
